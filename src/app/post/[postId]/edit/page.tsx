@@ -18,7 +18,7 @@ export default async function EditPostPage({
   return (
     <>
       <SiteHeader user={user} />
-      <main className="mx-auto max-w-3xl px-4 py-10">
+      <main className="mx-auto max-w-5xl px-4 py-10">
         <PostForm post={post} />
       </main>
     </>

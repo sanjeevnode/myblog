@@ -35,7 +35,7 @@ export default async function PostPage({
   return (
     <>
       <SiteHeader user={user} />
-      <main className="mx-auto max-w-3xl px-4 py-10">
+      <main className="mx-auto max-w-5xl px-4 py-10">
         <Panel>
           {post.coverImageUrl && (
             <div className="relative aspect-[2/1] w-full border-b-2 border-border">

@@ -4,7 +4,7 @@ export default function PostLoading() {
   return (
     <>
       <HeaderSkeleton />
-      <main className="mx-auto max-w-3xl px-4 py-10">
+      <main className="mx-auto max-w-5xl px-4 py-10">
         <div className="border-2 border-border shadow-panel">
           <Skeleton className="aspect-[2/1] w-full border-b-2 border-border" />
           <div className="space-y-4 p-6 sm:p-10">
