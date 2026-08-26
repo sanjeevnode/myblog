@@ -25,20 +25,38 @@ function toPost(id: string, data: FirebaseFirestore.DocumentData): Post {
   };
 }
 
+// Firestore free tier is 50k reads/day and every page view is dynamic, so
+// identical queries share a short server-side cache instead of re-reading.
+const CACHE_TTL_MS = 60_000;
+const cache = new Map<string, { at: number; value: unknown }>();
+
+async function cached<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < CACHE_TTL_MS) return hit.value as T;
+  const value = await fn();
+  cache.set(key, { at: Date.now(), value });
+  return value;
+}
+
 export async function getFeedPosts(opts: { limit?: number; cursor?: string } = {}) {
   const limit = Math.min(opts.limit ?? 10, 50);
-  let q = adminDb
-    .collection("posts")
-    .where("published", "==", true)
-    .orderBy("createdAt", "desc")
-    .limit(limit + 1);
-  if (opts.cursor) {
-    const cursorSnap = await adminDb.doc(`posts/${opts.cursor}`).get();
-    if (cursorSnap.exists) q = q.startAfter(cursorSnap);
-  }
-  const snap = await q.get();
-  const posts = snap.docs.slice(0, limit).map((d) => toPost(d.id, d.data()));
-  return { posts, nextCursor: snap.docs.length > limit ? posts[posts.length - 1]?.id ?? null : null };
+  return cached(`feed:${limit}:${opts.cursor ?? ""}`, async () => {
+    let q = adminDb
+      .collection("posts")
+      .where("published", "==", true)
+      .orderBy("createdAt", "desc")
+      .limit(limit + 1);
+    if (opts.cursor) {
+      const cursorSnap = await adminDb.doc(`posts/${opts.cursor}`).get();
+      if (cursorSnap.exists) q = q.startAfter(cursorSnap);
+    }
+    const snap = await q.get();
+    const posts = snap.docs.slice(0, limit).map((d) => toPost(d.id, d.data()));
+    return {
+      posts,
+      nextCursor: snap.docs.length > limit ? posts[posts.length - 1]?.id ?? null : null,
+    };
+  });
 }
 
 export async function getPost(postId: string): Promise<Post | null> {
@@ -51,18 +69,26 @@ export async function getPost(postId: string): Promise<Post | null> {
  * Explore: fetch recent posts then filter/sort in memory. Fine for a personal
  * blog's scale; swap for a search service if the corpus grows.
  */
+// ponytail: 60 docs covers a personal blog's explore page; move to a search
+// service (or paginate) if the corpus outgrows it.
+function recentPosts(): Promise<Post[]> {
+  return cached("recent:60", async () => {
+    const snap = await adminDb
+      .collection("posts")
+      .where("published", "==", true)
+      .orderBy("createdAt", "desc")
+      .limit(60)
+      .get();
+    return snap.docs.map((d) => toPost(d.id, d.data()));
+  });
+}
+
 export async function searchPosts(opts: {
   q?: string;
   tag?: string;
   sort?: "latest" | "engagement";
 }) {
-  const snap = await adminDb
-    .collection("posts")
-    .where("published", "==", true)
-    .orderBy("createdAt", "desc")
-    .limit(200)
-    .get();
-  let posts = snap.docs.map((d) => toPost(d.id, d.data()));
+  let posts = await recentPosts();
 
   if (opts.tag) posts = posts.filter((p) => p.tags.includes(opts.tag!.toLowerCase()));
   if (opts.q) {
@@ -80,13 +106,8 @@ export async function searchPosts(opts: {
 }
 
 export async function getAllTags(): Promise<string[]> {
-  const snap = await adminDb
-    .collection("posts")
-    .where("published", "==", true)
-    .orderBy("createdAt", "desc")
-    .limit(200)
-    .get();
+  // Reuses the cached recent-posts read instead of a second 200-doc query.
   const tags = new Set<string>();
-  for (const d of snap.docs) for (const t of d.data().tags ?? []) tags.add(t);
+  for (const p of await recentPosts()) for (const t of p.tags) tags.add(t);
   return Array.from(tags).sort();
 }
