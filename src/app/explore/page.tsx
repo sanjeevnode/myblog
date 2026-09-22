@@ -5,7 +5,7 @@ import { ChunkedMasonry } from "@/components/posts/infinite-feed";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, pageShell } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,7 @@ export default async function ExplorePage({
   return (
     <>
       <SiteHeader user={user} />
-      <main className="mx-auto max-w-5xl px-4 py-10">
+      <main className={pageShell}>
         <h1 className="text-4xl font-bold">Explore</h1>
 
         <form method="GET" action="/explore" className="mt-6 flex gap-2">

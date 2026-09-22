@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { chromeInner, cn } from "@/lib/utils";
 
 /** Grayscale pulse block matching the editorial style (sharp corners).
     Dark enough (#d9d9d9) to read clearly against the white page. */
@@ -24,7 +24,7 @@ export function PostCardSkeleton({ withImage = true }: { withImage?: boolean }) 
 export function HeaderSkeleton() {
   return (
     <div className="border-b-2 border-border">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+      <div className={cn(chromeInner, "flex items-center justify-between py-3")}>
         <span className="font-heading text-2xl font-bold">BlogGen</span>
         <Skeleton className="h-8 w-48" />
       </div>

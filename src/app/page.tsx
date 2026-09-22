@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { getFeedPosts } from "@/lib/posts/queries";
 import { InfiniteFeed } from "@/components/posts/infinite-feed";
 import { SiteHeader } from "@/components/layout/site-header";
+import { pageShell } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export default async function HomePage() {
   return (
     <>
       <SiteHeader user={user} />
-      <main className="mx-auto max-w-5xl px-4 py-10">
+      <main className={pageShell}>
         <h1 className="text-4xl font-bold">Latest posts</h1>
         <div className="mt-8">
           {feed.posts.length === 0 && (

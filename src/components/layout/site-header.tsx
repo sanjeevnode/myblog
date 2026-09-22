@@ -4,11 +4,12 @@ import { Button } from "@/components/ui/button";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { NotificationsBell } from "@/components/notifications/notifications-bell";
 import { MobileSidebar } from "@/components/layout/mobile-sidebar";
+import { chromeInner, cn } from "@/lib/utils";
 
 export function SiteHeader({ user }: { user: SessionUser | null }) {
   return (
     <header className="sticky top-0 z-30 border-b-2 border-border bg-background">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
+      <div className={cn(chromeInner, "flex items-center justify-between gap-4 py-3")}>
         <Link href="/" className="font-heading text-2xl font-bold">
           BlogGen
         </Link>

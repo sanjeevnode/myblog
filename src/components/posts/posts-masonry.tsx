@@ -2,10 +2,12 @@
 
 import Masonry from "react-masonry-css";
 
-// max-w-5xl feed: 2 columns on desktop, 1 below 700px.
+// react-masonry-css: key is max window width. default is used above the largest key.
+// Window-width keys. Below 1400 the page is max-w-5xl, so 2 columns matches the earlier UI.
 const breakpointCols = {
-  default: 2,
-  700: 1,
+  default: 4,
+  1399: 2,
+  639: 1,
 };
 
 /** Unsplash-style masonry: cards keep natural height, columns pack tightly. */

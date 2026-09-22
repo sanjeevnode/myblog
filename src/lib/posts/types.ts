@@ -22,6 +22,35 @@ export type CommentDoc = {
   createdAt: string;
 };
 
+type TipTapNode = {
+  type?: string;
+  content?: TipTapNode[];
+  text?: string;
+};
+
+function asNodes(content: unknown): TipTapNode[] {
+  if (!content || typeof content !== "object") return [];
+  const nodes = (content as TipTapNode).content;
+  return Array.isArray(nodes) ? nodes : [];
+}
+
+/** Pull the first paragraph (and its heading, if it sits right above) into the hero. */
+export function splitLeadParagraph(content: unknown): { lead: object | null; rest: object } {
+  const nodes = asNodes(content);
+  const i = nodes.findIndex((n) => n.type === "paragraph" && excerptFromContent(n, 10_000).length > 0);
+  if (i === -1) return { lead: null, rest: { type: "doc", content: nodes } };
+  const takeHeading = i > 0 && nodes[i - 1].type === "heading";
+  const from = takeHeading ? i - 1 : i;
+  return {
+    lead: { type: "doc", content: nodes.slice(from, i + 1) },
+    rest: { type: "doc", content: [...nodes.slice(0, from), ...nodes.slice(i + 1)] },
+  };
+}
+
+export function isEmptyDoc(content: unknown): boolean {
+  return excerptFromContent(content, 10_000).length === 0;
+}
+
 /** Plain-text excerpt from a Tiptap JSON doc, for feed cards. */
 export function excerptFromContent(content: unknown, maxLen = 200): string {
   const parts: string[] = [];
