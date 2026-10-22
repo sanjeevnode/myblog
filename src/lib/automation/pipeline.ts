@@ -66,7 +66,11 @@ export async function runPipeline(
   try {
     post = await generatePost(await recentTitles());
   } catch (err) {
-    await notifyOwner(ownerId, "Automation: Gemini post generation failed — no post was published.");
+    const message = err instanceof Error ? err.message : String(err);
+    await notifyOwner(
+      ownerId,
+      `Automation: Gemini post generation failed — no post was published. ${message.slice(0, 300)}`
+    );
     throw err;
   }
 

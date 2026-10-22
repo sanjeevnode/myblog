@@ -9,98 +9,141 @@ import "server-only";
 // One area is picked at random per run — this is what actually forces variety;
 // an unseeded LLM asked "pick a topic" converges on the same few favorites.
 const TECH_TOPIC_AREAS = [
-  "distributed systems", "consensus algorithms", "databases", "database internals",
-  "sql optimization", "nosql databases", "storage engines", "indexing techniques",
-  "query execution", "transaction processing", "mvcc", "replication",
-  "database sharding", "database partitioning", "distributed databases",
-  "time series databases", "graph databases", "vector databases", "search engines",
-  "information retrieval", "full-text search", "inverted indexes", "caching systems",
-  "redis internals", "memcached", "content delivery networks", "api design",
-  "rest apis", "graphql", "grpc", "webhooks", "event-driven architecture",
-  "event sourcing", "cqrs", "microservices", "monolithic architecture",
-  "service mesh", "backend architecture", "software architecture",
-  "clean architecture", "hexagonal architecture", "domain-driven design",
-  "design patterns", "software engineering principles", "dependency injection",
-  "message queues", "apache kafka", "rabbitmq", "apache pulsar",
-  "stream processing", "real-time data processing", "observability",
-  "distributed tracing", "structured logging", "application monitoring",
-  "metrics collection", "performance profiling", "performance optimization",
-  "benchmarking", "memory optimization", "cpu optimization", "garbage collection",
-  "memory allocators", "concurrency", "multithreading", "parallel programming",
-  "async programming", "lock-free programming", "thread synchronization",
-  "operating systems", "linux internals", "windows internals",
-  "process scheduling", "virtual memory", "file systems", "kernel architecture",
-  "system calls", "network programming", "computer networking", "tcp/ip", "udp",
-  "http", "http2", "http3", "quic", "tls", "dns", "dhcp", "bgp",
-  "vpn technologies", "load balancing", "reverse proxies", "nginx",
-  "envoy proxy", "web servers", "authentication", "authorization", "oauth2",
-  "openid connect", "jwt", "identity management", "access control",
-  "cybersecurity", "application security", "web security", "network security",
-  "cryptography", "public key infrastructure", "ssl certificates",
-  "secure coding", "owasp top 10", "software vulnerabilities",
-  "penetration testing", "malware analysis", "reverse engineering",
-  "container security", "cloud security", "devsecops", "docker",
-  "container runtimes", "kubernetes", "kubernetes internals", "helm",
-  "container orchestration", "serverless computing", "edge computing",
-  "cloud architecture", "aws services", "azure architecture", "google cloud",
-  "multi-cloud", "hybrid cloud", "infrastructure as code", "terraform",
-  "pulumi", "ansible", "configuration management", "devops", "ci/cd",
-  "build systems", "github actions", "gitlab ci", "jenkins",
-  "release engineering", "feature flags", "canary deployments",
-  "blue green deployments", "chaos engineering", "software testing",
-  "unit testing", "integration testing", "contract testing",
-  "end-to-end testing", "test automation", "mutation testing",
-  "compiler design", "interpreters", "language runtimes", "virtual machines",
-  "jit compilation", "bytecode execution", "static analysis", "code generation",
-  "program analysis", "web browsers", "browser engines", "rendering pipelines",
-  "javascript engines", "css rendering", "web performance",
-  "frontend architecture", "react internals", "vue internals",
-  "angular architecture", "state management", "progressive web apps",
-  "webassembly", "mobile development", "android internals", "ios internals",
-  "cross-platform development", "flutter architecture", "react native",
-  "mobile performance", "mobile security", "git internals", "version control",
-  "merge algorithms", "code review practices", "developer productivity",
-  "software maintenance", "technical debt", "refactoring",
-  "legacy system modernization", "payment systems", "payment gateways",
-  "fintech infrastructure", "digital wallets", "blockchain fundamentals",
-  "smart contracts", "distributed ledgers", "cryptocurrency infrastructure",
-  "machine learning", "deep learning", "mlops", "feature engineering",
-  "model deployment", "model monitoring", "ai infrastructure",
-  "llm architecture", "transformers", "retrieval augmented generation",
-  "vector search", "prompt engineering", "ai agents", "tool calling",
-  "function calling", "model context protocol", "reasoning models",
-  "gpu architecture", "cuda programming", "parallel computing",
-  "hardware acceleration", "computer graphics", "image processing",
-  "video streaming", "audio processing", "webrtc", "websockets",
-  "real-time communication", "distributed caching", "high availability",
-  "fault tolerance", "resilience engineering", "disaster recovery",
-  "system scalability", "horizontal scaling", "vertical scaling",
-  "capacity planning", "rate limiting", "api gateways", "feature stores",
-  "data engineering", "data pipelines", "etl", "streaming analytics",
-  "big data", "apache spark", "hadoop ecosystem", "data lakes",
-  "lakehouse architecture", "observability platforms", "edge ai",
-  "internet of things", "embedded systems", "robotics software",
-  "computer vision", "natural language processing", "recommendation systems",
-  "search ranking algorithms", "graph algorithms",
-  "algorithms and data structures", "software licensing",
-  "open source ecosystems", "developer tools", "terminal utilities",
-  "command line interfaces", "workflow automation", "scripting languages",
-  "python internals", "go internals", "java virtual machine", "dotnet runtime",
-  "rust programming", "c++ performance", "javascript runtime",
-  "typescript compiler", "php internals",
+  // How everyday tech works
+  "how the internet works", "how wifi works", "how email works", "how websites load",
+  "how search engines work", "how gps works", "how qr codes work", "how upi payments work",
+  "how bluetooth works", "how 5g works", "how mobile data works", "how fiber broadband works",
+  "how touchscreens work", "how phone cameras work", "how fingerprint sensors work",
+  "how face unlock works", "how wireless charging works", "how batteries work",
+  "how usb-c works", "how nfc and tap-to-pay work", "how otp sms codes work",
+  "how video calls work", "how online video streaming works", "how music streaming works",
+  "how maps apps estimate traffic", "how ride-hailing apps match drivers",
+  "how food delivery apps work", "how online shopping recommendations work",
+  "how barcodes work", "how atms work", "how credit and debit cards work",
+  "how satellites help us daily", "how weather apps forecast", "how translation apps work",
+  "how voice assistants understand speech", "how spam filters work",
+  "how autocorrect and keyboard prediction work", "how domain names and dns work",
+  "what https and the padlock mean", "how cloud servers work", "how data centers work",
+  "how a computer boots up", "what a cpu does", "what ram does", "ssd vs hard disk",
+  "what a gpu does", "how operating systems work", "how apps get updated",
+  "how app stores review apps", "how notifications reach your phone",
+  "how electric cars use software", "how smartwatches track health",
+  "how fitness trackers count steps", "how cctv and smart cameras work",
+  "how printers work", "how 3d printing works", "how ev charging works",
+  "how digital tickets and boarding passes work", "how fastag works",
+  "how aadhaar-based verification works", "how digilocker works",
+  // Devices and gadgets
+  "smartphone battery life", "smartphone tips", "android vs iphone", "choosing a smartphone",
+  "choosing a laptop", "choosing headphones", "choosing a home router", "choosing a smartwatch",
+  "tablets for study and work", "keeping your phone fast", "freeing up phone storage",
+  "taking better phone photos", "mobile photography editing", "smart tvs and streaming sticks",
+  "smart home devices", "smart speakers", "smart plugs and bulbs", "home wifi mesh systems",
+  "improving home wifi speed", "e-readers", "gaming consoles", "pc building basics",
+  "external monitors and multi-screen setups", "mechanical keyboards", "webcams and mics for calls",
+  "power banks and chargers", "caring for gadget batteries", "e-waste and recycling gadgets",
+  "buying refurbished electronics",
+  // Everyday software and internet
+  "cloud storage", "backing up your data", "google drive and onedrive tips", "photo backup apps",
+  "streaming services", "social media algorithms", "browser tips", "browser extensions",
+  "cookies and tracking", "keyboard shortcuts", "email organisation tips", "fighting email spam",
+  "calendar apps", "messaging apps compared", "whatsapp tips", "video calling tips",
+  "online forms and surveys", "free software alternatives", "open source software everyday",
+  "pdf tools", "screen recording", "file compression and zip files", "file formats explained",
+  "image formats jpg png webp", "video formats and codecs simply explained",
+  "dark mode", "accessibility features on phones", "screen readers and inclusive tech",
+  "using tech for elderly parents", "kids and screen time controls", "digital decluttering",
+  "subscriptions and managing them", "comparing internet plans", "esim explained",
+  "dual sim tips", "international roaming tips", "travel apps",
+  // Money and digital payments
+  "digital payments", "upi tips and safety", "upi lite and upi autopay", "digital wallets",
+  "net banking safety", "credit scores and apps", "budgeting apps", "expense tracking apps",
+  "buy now pay later", "online investing apps", "how stock trading apps work",
+  "what cryptocurrency is", "what blockchain is in simple terms", "nfts simply explained",
+  "online shopping safety", "refunds and chargebacks", "digital invoices and gst apps",
+  // Staying safe online
+  "strong passwords", "password managers", "passkeys", "two-factor authentication",
+  "phishing and online scams", "upi and otp fraud", "fake job offers online",
+  "fake apps and how to spot them", "sim swap fraud", "deepfakes and how to spot them",
+  "online privacy", "app permissions", "location tracking", "public wifi safety",
+  "what a vpn does", "keeping devices updated", "antivirus: do you need it",
+  "ransomware explained", "malware explained", "data breaches and what to do",
+  "checking if your data leaked", "securing your social media accounts",
+  "recovering a hacked account", "safe online shopping", "protecting kids online",
+  "digital footprint", "privacy settings on social media", "secure messaging",
+  "lost phone: what to do", "safe use of public charging ports",
+  // AI in daily life
+  "ai chatbots", "using ai tools at work", "writing better prompts", "ai image generators",
+  "what ai can and can't do", "ai and jobs", "how chatgpt-style ai works simply",
+  "ai for students", "ai for small businesses", "ai writing assistants", "ai in smartphones",
+  "ai in healthcare", "ai in farming", "ai in education", "ai in customer support",
+  "ai voice cloning", "ai video tools", "ai music tools", "ai hallucinations",
+  "using ai responsibly", "ai and privacy", "ai for learning new skills",
+  "ai for summarising documents", "ai for planning trips", "ai agents simply explained",
+  "machine learning in simple terms", "recommendation systems simply explained",
+  // Getting started with coding
+  "learning to code", "choosing a first programming language", "html and css basics",
+  "javascript basics", "python for beginners", "git and github basics", "what an api is",
+  "what a database is", "how apps are built", "frontend vs backend", "debugging tips",
+  "reading error messages", "vs code tips", "no-code tools", "automating boring tasks",
+  "building your first website", "hosting a website for free", "buying a domain name",
+  "what a framework is", "react for beginners", "what a server is", "what json is",
+  "what sql is", "excel to python", "writing clean code", "naming things in code",
+  "commenting code", "testing code simply explained", "version control simply explained",
+  "command line basics", "what open source means", "how to read documentation",
+  "how to ask good coding questions", "using stack overflow and forums",
+  "building a mobile app basics", "what cloud hosting is", "what docker is in simple terms",
+  "what devops means", "what cybersecurity jobs do", "coding projects for beginners",
+  "learning to code with ai", "common beginner coding mistakes", "data structures simply explained",
+  "algorithms in everyday life",
+  // Data and spreadsheets
+  "spreadsheet tips", "excel formulas everyone should know", "google sheets tips",
+  "pivot tables simply explained", "making charts that make sense", "what data analysis is",
+  "data visualisation basics", "cleaning messy data", "dashboards simply explained",
+  // Work, productivity and career
+  "productivity tools", "note-taking apps", "remote work tools", "task management apps",
+  "time management with tech", "pomodoro and focus apps", "organising digital files",
+  "email etiquette", "running better online meetings", "collaborating in google docs",
+  "presentation tips", "writing clear messages at work", "personal knowledge management",
+  "starting a career in tech", "building a portfolio", "open source for beginners",
+  "learning new skills online", "free online courses", "certifications worth getting",
+  "tech resumes", "preparing for tech interviews", "linkedin profile tips",
+  "freelancing in tech", "working at a startup vs big company", "switching careers into tech",
+  "non-coding jobs in tech", "what product managers do", "what designers do in tech",
+  "what qa testers do", "what data analysts do", "side projects", "personal branding online",
+  "starting a blog", "starting a youtube channel", "content creation tools",
+  "focus and digital wellbeing", "avoiding burnout", "work-life balance with tech",
+  "ergonomics for desk work", "eye strain and screens", "sleep and screens",
+  // Small business and creators
+  "taking a small business online", "google business profile", "whatsapp business",
+  "simple online stores", "social media marketing basics", "seo simply explained",
+  "email newsletters", "canva and design tools", "video editing apps",
+  "podcasting basics", "online customer reviews",
+  // Tech and society
+  "the history of the internet", "the history of smartphones", "the history of computers",
+  "how tech changed banking", "digital india", "tech in education", "tech in healthcare",
+  "telemedicine apps", "tech in agriculture", "electric vehicles", "renewable energy tech",
+  "space technology everyday benefits", "drones", "robots in daily life",
+  "self-driving cars simply explained", "virtual reality", "augmented reality",
+  "the metaverse simply explained", "internet of things simply explained",
+  "smart cities", "online gaming", "esports", "digital art", "tech myths busted",
+  "tech jargon explained", "the right to repair", "net neutrality simply explained",
+  "the digital divide", "green tech and saving energy at home", "future tech to watch",
 ];
 
-const SYSTEM_INSTRUCTION = `You are a senior software engineer and technology writer for a personal blog
+const SYSTEM_INSTRUCTION = `You are a friendly technology writer for a personal blog
 focused on Technology. Each time you run:
 
 1. You will be given a technology area and a list of titles already published on
    the blog. Choose one specific, substantive topic within the given area that
    does not overlap with any already-published title.
-2. Go deep on that one topic — a concrete concept, technique, system, or
-   mechanism. Not a vague trend piece; explain how it actually works.
-3. Write an original, genuinely useful blog post: how it works, why it matters,
-   real trade-offs, and what a working engineer should take away. Write like a
-   knowledgeable practitioner, not a press release.
+2. Readers are everyday people and beginners, not specialists. Pick a topic
+   they can relate to and learn from in one sitting. Avoid deep internals,
+   niche jargon and expert-only subjects.
+3. Write an original, genuinely useful blog post: what it is, how it works in
+   simple terms, why it matters in daily life or work, and practical tips the
+   reader can use. Use plain language, short paragraphs and everyday analogies;
+   explain any technical term the first time it appears. Friendly and clear,
+   not a press release or a textbook.
 4. Write a short LinkedIn post summarizing the blog for professional sharing.
 5. Write a one-line image-generation prompt for the post's cover illustration.
 
@@ -109,8 +152,8 @@ Output rules:
   before or after the JSON.
 - The JSON must match the exact schema given in the user message.
 - Word count for the blog body: 600-900 words total across all content nodes.
-- The LinkedIn summary must read like a post written by a working engineer for
-  their professional network: open with one strong, standalone hook line — an
+- The LinkedIn summary must read like a post written by a tech professional for
+  their network: open with one strong, standalone hook line — an
   insight, question, or sharp observation about the topic itself. NEVER open
   with meta phrasing like "This post...", "In this post...", "Today's blog...",
   "I wrote about..." or any reference to the blog. Then 2-3 bullet points
@@ -121,11 +164,34 @@ Output rules:
   launches, paper titles, or names. Stick to well-established facts; when
   uncertain, explain concepts rather than cite specifics.
 - Do not use first-person "I" — write in a neutral third-person editorial voice.
-- Do not editorialize with strong opinions; explain significance factually.`;
+- Do not editorialize with strong opinions; explain significance factually.
+- Titles must sound natural and human, like a headline a friend would click.
+  NEVER start a title with "The Mechanics of", "Understanding", "Mastering",
+  "Demystifying", "A Deep Dive", "A Guide to", "Exploring", "Unlocking" or
+  "The Power of". Do not copy the wording pattern of already-published titles.`;
+
+// Picked at random per run, like the topic area — the post's angle drives the
+// title shape, so headlines don't all converge on "Understanding X".
+const POST_ANGLES = [
+  "a practical how-to with steps the reader can follow today",
+  "a list of tips or tricks (title can be like '7 ways to...')",
+  "common mistakes people make and how to avoid them",
+  "a question the reader is probably wondering about, answered simply (title can be a question)",
+  "a myth vs fact piece busting popular misconceptions",
+  "a beginner's explainer built around one everyday analogy",
+  "a 'what happens when you...' walk-through of something people do daily",
+  "a comparison of two options and how to choose between them",
+  "a checklist the reader can save and reuse",
+  "a short story-style scenario of a real-life situation, then the lesson from it",
+  "the surprising history behind something people use every day",
+  "a 'things nobody tells you about...' piece",
+];
 
 const USER_MESSAGE_TEMPLATE = `Generate today's blog post.
 
 Technology area for this post: {topic_area}
+
+Angle and format for this post: {angle}
 
 Titles already published on the blog — your topic must NOT overlap with any of these:
 {avoid_titles}
@@ -240,26 +306,30 @@ async function callGemini(userMessage: string): Promise<string> {
   return text;
 }
 
-/** Generate a validated post payload. Retries once on invalid output. */
+/** Generate a validated post payload. Retries on API errors and invalid output. */
 export async function generatePost(avoidTitles: string[] = []): Promise<GeneratedPost> {
   const topicArea = TECH_TOPIC_AREAS[Math.floor(Math.random() * TECH_TOPIC_AREAS.length)];
+  const angle = POST_ANGLES[Math.floor(Math.random() * POST_ANGLES.length)];
   const titlesBlock = avoidTitles.map((t) => `- ${t}`).join("\n") || "- (none yet)";
   const userMessage = USER_MESSAGE_TEMPLATE
     .replace("{topic_area}", topicArea)
+    .replace("{angle}", angle)
     .replace("{avoid_titles}", titlesBlock);
-  console.log(`[automation] topic area: ${topicArea}`);
+  console.log(`[automation] topic area: ${topicArea} | angle: ${angle}`);
 
+  // API errors (503 overloaded, 429) and malformed JSON both happen
+  // intermittently, so both are retried with a short backoff.
   let lastError: unknown;
-  for (const attempt of [1, 2]) {
-    const raw = await callGemini(userMessage);
+  for (const attempt of [1, 2, 3]) {
     try {
-      const data = JSON.parse(stripFences(raw));
+      const data = JSON.parse(stripFences(await callGemini(userMessage)));
       validate(data);
       return data;
     } catch (err) {
       lastError = err;
-      console.warn(`[automation] generation attempt ${attempt} invalid:`, err);
+      console.warn(`[automation] generation attempt ${attempt} failed:`, err);
+      if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 10_000));
     }
   }
-  throw new Error(`Gemini output invalid after 2 attempts: ${lastError}`);
+  throw new Error(`Gemini failed after 3 attempts: ${lastError}`);
 }
