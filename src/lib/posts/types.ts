@@ -59,8 +59,29 @@ export function firstParagraph(content: unknown): string {
 }
 
 export function readMinutes(content: unknown): number {
-  const count = plainText(content).split(" ").filter(Boolean).length;
-  return Math.max(1, Math.round(count / 220));
+  return Math.max(1, Math.round(countWords(plainText(content)) / 220));
+}
+
+const countWords = (text: string) => text.split(" ").filter(Boolean).length;
+
+/** Every heading in page order, with the number of words below it. Entry 0 is the heading #part-1. */
+export function postSections(content: unknown): { text: string; words: number }[] {
+  const sections: { text: string; words: number }[] = [];
+  let opening = 0;
+  function walk(n: TipTapNode | null | undefined) {
+    if (!n || typeof n !== "object") return;
+    if (n.type === "heading") {
+      sections.push({ text: plainText(n), words: sections.length === 0 ? opening : 0 });
+    } else if (n.type === "paragraph" || n.type === "codeBlock") {
+      const words = countWords(plainText(n));
+      if (sections.length > 0) sections[sections.length - 1].words += words;
+      else opening += words;
+    } else if (Array.isArray(n.content)) {
+      n.content.forEach(walk);
+    }
+  }
+  walk(content as TipTapNode);
+  return sections;
 }
 
 export const PAGE_SIZE = 12;

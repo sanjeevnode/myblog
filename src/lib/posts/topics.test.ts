@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { topicOf } from "./topics.ts";
-import { firstParagraph, pageOf, readMinutes } from "./types.ts";
+import { firstParagraph, pageOf, postSections, readMinutes } from "./types.ts";
 
 // The 40 newest published posts on 29 Dec 2026, with the topic a reader would expect.
 const REAL_POSTS: [topic: string, title: string, tags: string[]][] = [
@@ -82,6 +82,18 @@ test("the first paragraph skips headings and empty paragraphs", () => {
   assert.equal(firstParagraph(doc(h, { type: "paragraph" }, p("Hello  there."), p("Second"))), "Hello there.");
   assert.equal(firstParagraph(doc(h)), "");
   assert.equal(firstParagraph(null), "");
+});
+
+test("sections follow the headings in order and count the words below each", () => {
+  const h = (text: string) => ({ type: "heading", content: text ? [{ type: "text", text }] : [] });
+  const nested = { type: "blockquote", content: [h("Inside"), p("four")] };
+  assert.deepEqual(postSections(doc(p("one two"), h("First"), p("three"), h(""), nested, p("five six"))), [
+    { text: "First", words: 3 }, // the opening before the first heading belongs to it
+    { text: "", words: 0 }, // kept, so the numbers match the headings on the page
+    { text: "Inside", words: 3 },
+  ]);
+  assert.deepEqual(postSections(doc(p("No headings"))), []);
+  assert.deepEqual(postSections(null), []);
 });
 
 test("bad page numbers fall back to the first page", () => {

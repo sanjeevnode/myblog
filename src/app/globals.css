@@ -72,6 +72,11 @@
     overflow-wrap: break-word;
     hyphens: auto;
   }
+  /* A tile that fills a box of any size (fit-tile.tsx) also measures its height. */
+  .tile-fit {
+    container-type: size;
+    overflow: hidden;
+  }
   .tile-title-stack { font-size: clamp(1.625rem, 7.6cqi, 2.5rem); }
   .tile-title-side { font-size: clamp(1.5rem, 6.6cqi, 2.125rem); }
   .tile-title-bare { font-size: clamp(2rem, 11cqi, 3.5rem); }
@@ -124,7 +129,7 @@
   .stage > :nth-child(9n + 6), .stage > :nth-child(9n + 7),
   .stage > :nth-child(9n + 8), .stage > :nth-child(9n + 9) { display: none; }
   @media (min-width: 1024px) {
-    .stage-title { font-size: clamp(1.125rem, min(8.4cqi, 12cqb), 2.5rem); }
+    .fit-title { font-size: clamp(1.125rem, min(8.4cqi, 12cqb), 2.5rem); }
     .stage > :nth-child(9n + 1) { --c: 3; --cs: 4; --r: 3; --rs: 4; }
     .stage > :nth-child(9n + 2) { --c: 3; --cs: 3; --r: 1; --rs: 2; }
     .stage > :nth-child(9n + 3) { --c: 6; --cs: 3; --r: 1; --rs: 2; }
@@ -135,11 +140,10 @@
     .stage > :nth-child(9n + 8) { --c: 1; --cs: 3; --r: 7; --rs: 2; display: flex; }
     .stage > :nth-child(9n + 9) { --c: 1; --cs: 2; --r: 5; --rs: 2; display: flex; }
   }
-  .stage > .tile { container-type: size; overflow: hidden; }
   .stage > span { display: none; }
-  .stage-title { font-size: clamp(1rem, min(10.5cqi, 12cqb), 2.5rem); }
-  .stage-title-bare { font-size: clamp(1rem, min(10.5cqi, 14.5cqb), 3rem); }
-  .stage-title-lead {
+  .fit-title { font-size: clamp(1rem, min(10.5cqi, 12cqb), 2.5rem); }
+  .fit-title-bare { font-size: clamp(1rem, min(10.5cqi, 14.5cqb), 3rem); }
+  .fit-title-lead {
     font-size: clamp(1.75rem, min(10.9cqi, 10cqb), 4.25rem);
     font-weight: 800;
     letter-spacing: -0.03em;
@@ -190,6 +194,43 @@
     to { opacity: 0; }
   }
 
+  /* An article on a wide screen (post-map.tsx and the post page). */
+  .post-columns { timeline-scope: --post; }
+  .post-text { view-timeline: --post block; }
+  @media (min-width: 1024px) {
+    .post-columns { grid-template-columns: minmax(0, 42.5rem) minmax(0, 1fr); }
+  }
+  @media (min-width: 1280px) {
+    .post-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 42.5rem) minmax(0, 1fr); }
+  }
+  @media (min-width: 1700px) {
+    .post-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 46rem) minmax(0, 1fr); }
+    .post-text .article-content { font-size: 1.4375rem; }
+  }
+  .post-map {
+    container-type: inline-size;
+    background: color-mix(in srgb, var(--topic) 30%, white);
+  }
+  .post-map > a { font-size: clamp(1.125rem, 6.4cqi, 1.875rem); line-height: 1.12; }
+  .post-map-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--topic);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  @supports (animation-timeline: view()) {
+    .post-map-fill {
+      animation: post-map-fill linear both;
+      animation-timeline: --post;
+      /* From the text reaching the middle of the screen until its end is in view. */
+      animation-range: entry-crossing calc(0% + 55svh) entry-crossing 100%;
+    }
+  }
+  @keyframes post-map-fill {
+    to { transform: none; }
+  }
+
   /* Rendered posts and the editor share the same typography. */
   .article-content, .prose-editor .ProseMirror {
     font-size: 1.3125rem;
@@ -200,6 +241,7 @@
   .article-content h1, .prose-editor .ProseMirror h1,
   .article-content h2, .prose-editor .ProseMirror h2 { font-size: 2.125rem; line-height: 1.1; letter-spacing: -0.015em; margin-top: 2.75rem; }
   .article-content h3, .prose-editor .ProseMirror h3 { font-size: 1.75rem; line-height: 1.12; margin-top: 2.5rem; }
+  .article-content :is(h1, h2, h3) { scroll-margin-top: 1.5rem; }
   .article-content > :first-child, .prose-editor .ProseMirror > :first-child { margin-top: 0; }
   .article-content :is(h1, h2, h3) + *, .prose-editor .ProseMirror :is(h1, h2, h3) + * { margin-top: 0.75rem; }
 

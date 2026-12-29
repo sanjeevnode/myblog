@@ -5,12 +5,13 @@ import { getCurrentUser, isAdmin } from "@/lib/auth/session";
 import { getPost, getPostIndex } from "@/lib/posts/queries";
 import { getComments, hasLiked } from "@/lib/engagement/queries";
 import { topicOf, topicStyle } from "@/lib/posts/topics";
-import { readMinutes } from "@/lib/posts/types";
+import { postSections, readMinutes } from "@/lib/posts/types";
 import { cloudinary } from "@/lib/image-loader";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { Cover } from "@/components/posts/cover";
 import { PostContent } from "@/components/posts/post-content";
-import { PostTile } from "@/components/posts/post-tile";
+import { FitTile } from "@/components/posts/fit-tile";
+import { PostMap } from "@/components/posts/post-map";
 import { EngagementBar } from "@/components/posts/engagement-bar";
 import { CommentsSection } from "@/components/posts/comments-section";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -61,6 +62,7 @@ export default async function PostPage({ params }: Props) {
   const isOwner = user?.uid === post.authorId;
   const topic = topicOf(post);
   const minutes = readMinutes(post.content);
+  const sections = postSections(post.content);
   const others = index.filter((p) => p.id !== post.id);
   const next = others.filter((p) => topicOf(p).slug === topic.slug).concat(others).slice(0, 2);
 
@@ -96,7 +98,7 @@ export default async function PostPage({ params }: Props) {
                 "[overflow-wrap:break-word] hyphens-auto",
                 post.coverImageUrl
                   ? "text-[clamp(2.625rem,4.9vw,4.75rem)]"
-                  : "max-w-[18ch] text-[clamp(2.75rem,8vw,7.5rem)]"
+                  : "text-[clamp(2.75rem,7.4vw,9rem)]"
               )}
             >
               {post.title}
@@ -124,28 +126,38 @@ export default async function PostPage({ params }: Props) {
           )}
         </header>
 
-        <article className="mx-auto max-w-[728px] px-3 pb-14 pt-9 sm:px-6 md:pt-14">
-          <PostContent content={post.content} />
-          <EngagementBar postId={post.id} likeCount={post.likeCount} liked={liked} signedIn={!!user} />
-          <CommentsSection
-            postId={post.id}
-            comments={comments}
-            currentUid={user?.uid ?? null}
-            isPostOwner={isOwner}
-            isAdminUser={admin}
-          />
-        </article>
-
-        {next.length > 0 && (
-          <section aria-labelledby="next" className={cn(shell, "pb-14")}>
-            <h2 id="next" className="mb-4 text-3xl">Read next</h2>
-            <div className="flex flex-wrap gap-3">
-              {next.map((p) => (
-                <PostTile key={p.id} post={p} shape="side" flex="1 1 400px" />
-              ))}
+        {/* Wide screens: the map of the post on the left, the text, the next posts on the right. */}
+        <div className={cn(shell, "post-columns grid gap-x-8 gap-y-14 pb-14 pt-9 md:pt-14 xl:gap-x-12")}>
+          <div className="hidden xl:block">
+            <PostMap sections={sections} />
+          </div>
+          <article className="mx-auto w-full min-w-0 max-w-[42.5rem] min-[1700px]:max-w-[46rem]">
+            <div className="post-text">
+              <PostContent content={post.content} />
             </div>
-          </section>
-        )}
+            <EngagementBar postId={post.id} likeCount={post.likeCount} liked={liked} signedIn={!!user} />
+            <CommentsSection
+              postId={post.id}
+              comments={comments}
+              currentUid={user?.uid ?? null}
+              isPostOwner={isOwner}
+              isAdminUser={admin}
+            />
+          </article>
+          {next.length > 0 && (
+            <aside
+              aria-labelledby="next"
+              className="lg:sticky lg:top-6 lg:flex lg:h-[calc(100svh-3rem)] lg:max-h-[1100px] lg:flex-col"
+            >
+              <h2 id="next" className="mb-4 text-3xl lg:mb-3 lg:text-2xl">Read next</h2>
+              <div className="flex flex-wrap gap-3 lg:min-h-0 lg:flex-1 lg:flex-col lg:flex-nowrap">
+                {next.map((p) => (
+                  <FitTile key={p.id} post={p} className="h-[300px] flex-[1_1_300px] lg:h-auto lg:min-h-0 lg:flex-1" />
+                ))}
+              </div>
+            </aside>
+          )}
+        </div>
       </main>
     </>
   );
