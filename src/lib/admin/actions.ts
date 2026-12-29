@@ -1,9 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth, adminDb } from "@/lib/firebase/admin";
 import { requireUser, isAdmin } from "@/lib/auth/session";
+import { POSTS_TAG } from "@/lib/posts/queries";
 
 async function requireAdmin() {
   const user = await requireUser();
@@ -14,6 +15,7 @@ async function requireAdmin() {
 export async function adminDeletePost(postId: string) {
   await requireAdmin();
   await adminDb.doc(`posts/${postId}`).delete();
+  revalidateTag(POSTS_TAG);
   revalidatePath("/");
   revalidatePath("/admin");
   return { ok: true as const };

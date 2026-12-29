@@ -1,39 +1,23 @@
 import Link from "next/link";
-import { chromeInner, cn } from "@/lib/utils";
+import { SITE_DESCRIPTION } from "@/lib/site";
+import { cn, shell } from "@/lib/utils";
+
+const link = "inline-flex min-h-11 items-center underline decoration-2 underline-offset-4 hover:decoration-4 focus-visible:outline-white";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t-2 border-border">
-      <div className={cn(chromeInner, "flex flex-col gap-4 py-8 sm:flex-row sm:items-center sm:justify-between")}>
-        <div>
-          <p className="font-heading text-xl font-bold">BlogGen</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Sanjeev Singh. All rights reserved.
-          </p>
-        </div>
-        <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-          <a
-            href="https://github.com/sanjeevnode"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 hover:bg-primary hover:text-primary-foreground"
-          >
+    <footer className="bg-black text-white">
+      <div className={cn(shell, "flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5")}>
+        <p>{SITE_DESCRIPTION}</p>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
+          <Link href="/explore" className={link}>Search</Link>
+          <a href="/feed.xml" className={link}>RSS</a>
+          <a href="https://github.com/sanjeevnode" target="_blank" rel="noopener noreferrer" className={link}>
             GitHub
           </a>
-          <a
-            href="https://sanjeevnode.in"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-4 hover:bg-primary hover:text-primary-foreground"
-          >
-            sanjeevnode.in
+          <a href="https://sanjeevnode.in" target="_blank" rel="noopener noreferrer" className={link}>
+            Made by Sanjeev Singh
           </a>
-          <Link
-            href="/explore"
-            className="underline underline-offset-4 hover:bg-primary hover:text-primary-foreground"
-          >
-            Explore
-          </Link>
         </nav>
       </div>
     </footer>

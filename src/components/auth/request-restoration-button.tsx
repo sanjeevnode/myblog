@@ -11,7 +11,7 @@ export function RequestRestorationButton({ uid }: { uid: string }) {
 
   async function submit() {
     if (!uid) {
-      toast.error("Missing account reference — sign in again first.");
+      toast.error("Sign in again first, so we know which account it is.");
       return;
     }
     setBusy(true);
@@ -19,15 +19,15 @@ export function RequestRestorationButton({ uid }: { uid: string }) {
     setBusy(false);
     if (result.ok) {
       setSent(true);
-      toast.success("Restoration request sent");
+      toast.success("Request sent");
     } else {
-      toast.error("Could not file a restoration request");
+      toast.error("The request was not sent. Try again in a minute.");
     }
   }
 
   return (
-    <Button variant="solid" onClick={submit} disabled={busy || sent}>
-      {sent ? "Request sent" : "Request restoration"}
+    <Button variant="solid" size="lg" onClick={submit} disabled={busy || sent}>
+      {sent ? "Request sent" : "Ask for my account back"}
     </Button>
   );
 }

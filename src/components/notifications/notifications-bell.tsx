@@ -103,8 +103,9 @@ export function NotificationsBell({ uid }: { uid: string }) {
   return (
     <div ref={rootRef} className="relative">
       <Button
-        size="sm"
-        aria-label="Notifications"
+        size="icon"
+        className="relative"
+        aria-label={unread > 0 ? `Notifications, ${unread} new` : "Notifications"}
         aria-expanded={open}
         onClick={() => {
           const next = !open;
@@ -112,41 +113,43 @@ export function NotificationsBell({ uid }: { uid: string }) {
           if (next && unread > 0) setTimeout(markAllRead, 1500);
         }}
       >
-        <Bell className="size-4" />
+        <Bell aria-hidden />
         {unread > 0 && (
-          <span className="ml-1 inline-block size-2 bg-current" aria-label={`${unread} unread`} />
+          <span aria-hidden className="absolute -right-2 -top-2 min-w-6 bg-black px-1 text-sm leading-6 text-white">
+            {unread}
+          </span>
         )}
       </Button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-1 w-80 border-2 border-border bg-background shadow-panel">
-          <div className="border-b-2 border-border px-3 py-2 text-sm font-bold">
+        <div className="fixed inset-x-3 top-16 z-50 border-3 border-black bg-white text-base sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96">
+          <div className="border-b-3 border-black px-4 py-3 font-heading text-xl font-bold">
             Notifications
           </div>
           <div className="max-h-96 overflow-y-auto">
             {error === "index-building" && (
-              <p className="px-3 py-4 text-sm text-muted-foreground">
-                Notifications index is still building — check back in a few minutes.
+              <p className="p-4">
+                Notifications are being set up. Check again in a few minutes.
               </p>
             )}
             {error && error !== "index-building" && (
-              <p className="px-3 py-4 text-sm text-muted-foreground">
-                Could not load notifications ({error}).
+              <p className="p-4">
+                Notifications did not load ({error}).
               </p>
             )}
             {!error && items.length === 0 && (
-              <p className="px-3 py-4 text-sm text-muted-foreground">Nothing yet.</p>
+              <p className="p-4">Nothing yet. Likes and comments on your posts show up here.</p>
             )}
             {items.map((n) => {
               const row = (
-                <div className="flex items-start gap-2 border-b border-border/20 px-3 py-2.5 text-sm hover:bg-secondary">
+                <div className="flex items-start gap-3 border-b border-[#cccccc] px-4 py-3 hover:bg-muted">
                   <span
                     className={
-                      "mt-1.5 size-2 shrink-0 " + (n.read ? "bg-transparent" : "bg-primary")
+                      "mt-1.5 size-3 shrink-0 " + (n.read ? "bg-transparent" : "bg-primary")
                     }
                   />
                   <span>
                     {describe(n)}
-                    <span className="block text-xs text-muted-foreground">
+                    <span className="block text-muted-foreground">
                       {n.createdAt?.toDate().toLocaleString("en-US", {
                         dateStyle: "medium",
                         timeStyle: "short",

@@ -5,6 +5,15 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-/** Centered max-w-5xl below 1400px; `.shell-wide` drops the cap at 1400px+. */
-export const pageShell = "shell-wide mx-auto w-full max-w-5xl px-4 py-10 sm:px-6";
-export const chromeInner = "shell-wide mx-auto w-full max-w-5xl px-4 sm:px-6";
+/** Side space and widest width, shared by the header, the pages and the footer. */
+export const shell = "mx-auto w-full max-w-[1760px] px-3 sm:px-6";
+
+/** Dates are shown as in India, where the blog is written, so server and browser always agree. */
+export function formatDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Kolkata",
+  });
+}

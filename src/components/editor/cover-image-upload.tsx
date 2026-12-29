@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import { getCoverUploadSignature } from "@/lib/posts/actions";
+import { Cover } from "@/components/posts/cover";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -21,7 +21,7 @@ export function CoverImageUpload({
 
   async function upload(file: File) {
     if (file.size > MAX_BYTES) {
-      toast.error("Cover image must be 3MB or smaller.");
+      toast.error("The cover must be 3 MB or smaller.");
       return;
     }
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -49,7 +49,7 @@ export function CoverImageUpload({
       );
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data?.error?.message ?? "Upload failed");
+        toast.error(data?.error?.message ?? "The cover was not uploaded. Try again in a minute.");
         return;
       }
       setPreviewUrl(data.secure_url);
@@ -73,25 +73,23 @@ export function CoverImageUpload({
         }}
       />
       {previewUrl ? (
-        <div className="border-2 border-border">
-          <div className="relative aspect-[2/1] w-full">
-            <Image src={previewUrl} alt="Cover image" fill className="object-cover" unoptimized />
-          </div>
-          <div className="flex gap-2 border-t-2 border-border p-2">
-            <Button type="button" size="sm" onClick={() => fileRef.current?.click()} disabled={busy}>
-              Replace
+        <div>
+          <Cover src={previewUrl} sizes="1000px" className="aspect-[2/1]" />
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button type="button" onClick={() => fileRef.current?.click()} disabled={busy}>
+              {busy ? "Uploading…" : "Replace cover"}
             </Button>
             <Button
               type="button"
-              size="sm"
               onClick={() => {
                 setPreviewUrl(null);
                 onChange(null);
               }}
               disabled={busy}
             >
-              Remove
+              Remove cover
             </Button>
+            <p>Covers are printed in the colour of the topic.</p>
           </div>
         </div>
       ) : (
@@ -99,9 +97,10 @@ export function CoverImageUpload({
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={busy}
-          className="flex aspect-[3/1] w-full items-center justify-center border-2 border-dashed border-border text-sm text-muted-foreground hover:bg-secondary"
+          className="flex min-h-40 w-full flex-col items-center justify-center gap-1 border-3 border-dashed border-black px-4 hover:bg-muted"
         >
-          {busy ? "Uploading…" : "+ Add cover image (optional, max 3MB)"}
+          <span className="font-bold">{busy ? "Uploading…" : "Add a cover picture"}</span>
+          <span>Optional. JPEG, PNG or WebP, up to 3 MB.</span>
         </button>
       )}
     </div>

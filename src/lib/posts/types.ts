@@ -22,45 +22,53 @@ export type CommentDoc = {
   createdAt: string;
 };
 
+/** What lists and tiles need. Never carries the full text, so the list of all posts stays small. */
+export type PostSummary = Pick<
+  Post,
+  "id" | "title" | "tags" | "coverImageUrl" | "authorName" | "createdAt" | "likeCount" | "commentCount"
+> & { minutes: number; excerpt: string };
+
 type TipTapNode = {
   type?: string;
   content?: TipTapNode[];
   text?: string;
 };
 
-function asNodes(content: unknown): TipTapNode[] {
-  if (!content || typeof content !== "object") return [];
-  const nodes = (content as TipTapNode).content;
-  return Array.isArray(nodes) ? nodes : [];
-}
-
-/** Pull the first paragraph (and its heading, if it sits right above) into the hero. */
-export function splitLeadParagraph(content: unknown): { lead: object | null; rest: object } {
-  const nodes = asNodes(content);
-  const i = nodes.findIndex((n) => n.type === "paragraph" && excerptFromContent(n, 10_000).length > 0);
-  if (i === -1) return { lead: null, rest: { type: "doc", content: nodes } };
-  const takeHeading = i > 0 && nodes[i - 1].type === "heading";
-  const from = takeHeading ? i - 1 : i;
-  return {
-    lead: { type: "doc", content: nodes.slice(from, i + 1) },
-    rest: { type: "doc", content: [...nodes.slice(0, from), ...nodes.slice(i + 1)] },
-  };
-}
-
-export function isEmptyDoc(content: unknown): boolean {
-  return excerptFromContent(content, 10_000).length === 0;
-}
-
-/** Plain-text excerpt from a Tiptap JSON doc, for feed cards. */
-export function excerptFromContent(content: unknown, maxLen = 200): string {
+/** Plain text of a Tiptap JSON node. */
+export function plainText(node: unknown): string {
   const parts: string[] = [];
-  function walk(node: unknown) {
-    if (!node || typeof node !== "object") return;
-    const n = node as { text?: string; content?: unknown[] };
+  function walk(n: TipTapNode | null | undefined) {
+    if (!n || typeof n !== "object") return;
     if (typeof n.text === "string") parts.push(n.text);
     if (Array.isArray(n.content)) n.content.forEach(walk);
+    if (n.type !== "text") parts.push(" "); // keep the words of neighbouring blocks apart
   }
-  walk(content);
-  const text = parts.join(" ").replace(/\s+/g, " ").trim();
-  return text.length > maxLen ? text.slice(0, maxLen).trimEnd() + "…" : text;
+  walk(node as TipTapNode);
+  return parts.join("").replace(/\s+/g, " ").trim();
+}
+
+/** The opening paragraph, without the heading above it. */
+export function firstParagraph(content: unknown): string {
+  const nodes = (content as TipTapNode | null)?.content;
+  if (!Array.isArray(nodes)) return "";
+  for (const n of nodes) {
+    const text = n?.type === "paragraph" ? plainText(n) : "";
+    if (text) return text;
+  }
+  return "";
+}
+
+export function readMinutes(content: unknown): number {
+  const count = plainText(content).split(" ").filter(Boolean).length;
+  return Math.max(1, Math.round(count / 220));
+}
+
+export const PAGE_SIZE = 12;
+
+/** One page of a list. `page` comes straight from the address bar, so anything odd means page 1. */
+export function pageOf<T>(items: T[], page: string | undefined) {
+  const n = Number(page);
+  const current = Number.isSafeInteger(n) && n > 0 ? n : 1;
+  const end = current * PAGE_SIZE;
+  return { page: current, items: items.slice(end - PAGE_SIZE, end), hasOlder: items.length > end };
 }

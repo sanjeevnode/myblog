@@ -1,32 +1,28 @@
-import { chromeInner, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
-/** Grayscale pulse block matching the editorial style (sharp corners).
-    Dark enough (#d9d9d9) to read clearly against the white page. */
+/** Grey block that holds the place of something still loading. */
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn("animate-pulse bg-[#d9d9d9]", className)} />;
+  return <div className={cn("animate-pulse bg-[#e4e4e4]", className)} />;
 }
 
-export function PostCardSkeleton({ withImage = true }: { withImage?: boolean }) {
+/** The same shape as PostRows, so nothing jumps when the posts arrive. */
+export function RowsSkeleton({ withLead }: { withLead?: boolean }) {
   return (
-    <div className="border-2 border-border">
-      {withImage && <Skeleton className="aspect-[2/1] w-full border-b-2 border-border" />}
-      <div className="space-y-3 p-6">
-        <Skeleton className="h-7 w-4/5" />
-        <Skeleton className="h-4 w-2/5" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-full" />
-        <Skeleton className="h-4 w-3/5" />
-      </div>
-    </div>
-  );
-}
-
-export function HeaderSkeleton() {
-  return (
-    <div className="border-b-2 border-border">
-      <div className={cn(chromeInner, "flex items-center justify-between py-3")}>
-        <span className="font-heading text-2xl font-bold">BlogGen</span>
-        <Skeleton className="h-8 w-48" />
+    <div role="status" className="flex flex-col gap-3">
+      <span className="sr-only">Loading posts</span>
+      {withLead && (
+        <div className="flex flex-wrap gap-3">
+          <Skeleton className="min-h-[480px] flex-[2_1_620px] xl:min-h-[560px]" />
+          <div className="flex flex-[1_1_380px] flex-col gap-3">
+            <Skeleton className="min-h-[200px] flex-1 md:min-h-[274px]" />
+            <Skeleton className="min-h-[200px] flex-1 md:min-h-[274px]" />
+          </div>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-3">
+        <Skeleton className="h-[350px] flex-[1_1_260px]" />
+        <Skeleton className="h-[350px] flex-[1.7_1_420px]" />
+        <Skeleton className="h-[350px] flex-[1.2_1_300px]" />
       </div>
     </div>
   );

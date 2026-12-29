@@ -1,5 +1,9 @@
-import { Panel } from "@/components/ds/panel";
+import type { Metadata } from "next";
 import { RequestRestorationButton } from "@/components/auth/request-restoration-button";
+import { SiteHeader } from "@/components/layout/site-header";
+import { cn, shell } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Account switched off" };
 
 export default function DeactivatedPage({
   searchParams,
@@ -7,17 +11,16 @@ export default function DeactivatedPage({
   searchParams: { uid?: string };
 }) {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
-      <Panel className="p-8">
-        <h1 className="text-3xl font-bold">Account deactivated</h1>
-        <p className="mt-3 text-muted-foreground">
-          Your account has been deactivated by an administrator. You can request
-          restoration below — an admin will review your request.
+    <>
+      <SiteHeader user={null} />
+      <main id="main" className={cn(shell, "pb-14 pt-10 md:pt-20")}>
+        <h1 className="max-w-[14ch] text-[clamp(3rem,7vw,6rem)]">Your account is switched off</h1>
+        <p className="mb-8 mt-6 max-w-[44ch] text-2xl leading-snug">
+          An admin switched it off. You can still read everything. To write, like or comment again, ask for it back
+          and an admin will look at your request.
         </p>
-        <div className="mt-6">
-          <RequestRestorationButton uid={searchParams.uid ?? ""} />
-        </div>
-      </Panel>
-    </main>
+        <RequestRestorationButton uid={searchParams.uid ?? ""} />
+      </main>
+    </>
   );
 }

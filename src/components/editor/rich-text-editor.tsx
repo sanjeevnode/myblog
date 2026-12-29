@@ -13,7 +13,7 @@ export const editorExtensions = [
     heading: { levels: [1, 2, 3] },
     link: { openOnClick: false, autolink: true },
   }),
-  Placeholder.configure({ placeholder: "Write your story…" }),
+  Placeholder.configure({ placeholder: "Start writing" }),
 ];
 
 function ToolbarButton({
@@ -32,10 +32,10 @@ function ToolbarButton({
   return (
     <Button
       type="button"
-      size="sm"
+      size="xs"
       aria-label={label}
+      aria-pressed={active}
       variant={active ? "solid" : "default"}
-      className="border"
       onClick={onClick}
       disabled={!editor.isEditable}
     >
@@ -53,8 +53,8 @@ export function RichTextEditor({
 }) {
   if (!editor) return null;
   return (
-    <div className={cn("border-2 border-border", className)}>
-      <div className="flex flex-wrap gap-1 border-b-2 border-border p-2">
+    <div className={cn("border-3 border-black", className)}>
+      <div className="flex flex-wrap gap-1.5 border-b-3 border-black p-2">
         <ToolbarButton editor={editor} label="Bold" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
           <span className="font-bold">B</span>
         </ToolbarButton>
@@ -71,16 +71,16 @@ export function RichTextEditor({
           H3
         </ToolbarButton>
         <ToolbarButton editor={editor} label="Bullet list" active={editor.isActive("bulletList")} onClick={() => editor.chain().focus().toggleBulletList().run()}>
-          • List
+          List
         </ToolbarButton>
         <ToolbarButton editor={editor} label="Numbered list" active={editor.isActive("orderedList")} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
-          1. List
+          1 2 3
         </ToolbarButton>
         <ToolbarButton editor={editor} label="Blockquote" active={editor.isActive("blockquote")} onClick={() => editor.chain().focus().toggleBlockquote().run()}>
-          &ldquo;Quote&rdquo;
+          Quote
         </ToolbarButton>
         <ToolbarButton editor={editor} label="Code block" active={editor.isActive("codeBlock")} onClick={() => editor.chain().focus().toggleCodeBlock().run()}>
-          {"</>"}
+          Code
         </ToolbarButton>
         <ToolbarButton
           editor={editor}
@@ -100,7 +100,7 @@ export function RichTextEditor({
       </div>
       <EditorContent
         editor={editor}
-        className="prose-editor min-h-[320px] px-4 py-3 [&_.ProseMirror]:min-h-[300px] [&_.ProseMirror]:outline-none"
+        className="prose-editor min-h-[320px] px-4 py-5 md:px-6 [&_.ProseMirror]:min-h-[300px] [&_.ProseMirror]:outline-none"
       />
     </div>
   );

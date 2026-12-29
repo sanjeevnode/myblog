@@ -1,12 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin";
 import { requireUser, getCurrentUser, isAdmin } from "@/lib/auth/session";
 import { signCoverUpload, verifyCoverAsset, MAX_COVER_BYTES } from "@/lib/cloudinary";
 import { createPostCore } from "@/lib/posts/create-post-core";
+import { POSTS_TAG } from "@/lib/posts/queries";
 
 /** Issues signed Cloudinary upload params. Auth + size are the server-side boundary. */
 export async function getCoverUploadSignature(fileSize: number, mimeType: string) {
@@ -76,6 +77,7 @@ export async function updatePost(
   }
 
   await ref.update(update);
+  revalidateTag(POSTS_TAG);
   revalidatePath("/");
   revalidatePath(`/post/${postId}`);
   return { ok: true as const, postId };
@@ -90,6 +92,7 @@ export async function deletePost(postId: string) {
     return { ok: false as const, error: "Not allowed." };
   }
   await ref.delete();
+  revalidateTag(POSTS_TAG);
   revalidatePath("/");
   redirect("/");
 }

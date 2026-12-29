@@ -1,6 +1,8 @@
 import "server-only";
+import { revalidateTag } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin";
+import { POSTS_TAG } from "@/lib/posts/queries";
 
 export type CreatePostInput = {
   authorId: string;
@@ -42,5 +44,6 @@ export async function createPostCore(input: CreatePostInput): Promise<string> {
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
   });
+  revalidateTag(POSTS_TAG);
   return ref.id;
 }

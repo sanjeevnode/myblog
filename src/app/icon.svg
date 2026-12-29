@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#000"/>
-  <text x="32" y="46" font-family="Georgia, 'Times New Roman', serif" font-size="36" font-weight="bold" fill="#fff" text-anchor="middle">BG</text>
+  <path fill="#FF7A52" d="M0 0h32v22H0z"/>
+  <path fill="#6DB3FF" d="M32 0h32v22H32z"/>
+  <path fill="#43CF8B" d="M0 22h32v21H0z"/>
+  <path fill="#B79CFF" d="M32 22h32v21H32z"/>
+  <path fill="#FFCE33" d="M0 43h32v21H0z"/>
+  <path fill="#FF9BC8" d="M32 43h32v21H32z"/>
 </svg>

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser, isAdmin } from "@/lib/auth/session";
 import {
@@ -6,10 +8,9 @@ import {
   getRecentComments,
   getPendingRestorationRequests,
 } from "@/lib/admin/queries";
-import { getFeedPosts } from "@/lib/posts/queries";
+import { getPostIndex } from "@/lib/posts/queries";
+import { topicOf, topicStyle } from "@/lib/posts/topics";
 import { SiteHeader } from "@/components/layout/site-header";
-import { Panel } from "@/components/ds/panel";
-import { SectionNumber } from "@/components/ds/section-number";
 import {
   Table,
   TableBody,
@@ -23,8 +24,20 @@ import {
   AdminDeletePostButton,
   ToggleUserActiveButton,
 } from "@/components/admin/admin-buttons";
+import { cn, formatDate, shell } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = { title: "Admin" };
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-14">
+      <h2 className="mb-3 text-3xl">{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export default async function AdminPage() {
   const user = await getCurrentUser();
@@ -33,37 +46,34 @@ export default async function AdminPage() {
   const [stats, users, posts, comments, restorations] = await Promise.all([
     getAdminStats(),
     getAllUsers(),
-    getFeedPosts({ limit: 30 }),
+    getPostIndex(),
     getRecentComments(),
     getPendingRestorationRequests(),
   ]);
 
-  const statBlocks = [
-    { n: 1, title: "Users", value: stats.totalUsers },
-    { n: 2, title: "Posts", value: stats.totalPosts },
-    { n: 3, title: "Comments", value: stats.totalComments },
-    { n: 4, title: "Likes", value: stats.totalLikes },
-  ];
+  const totals = [
+    ["Posts", stats.totalPosts],
+    ["Likes", stats.totalLikes],
+    ["Comments", stats.totalComments],
+    ["Users", stats.totalUsers],
+  ] as const;
 
   return (
     <>
       <SiteHeader user={user} />
-      <main className="mx-auto max-w-5xl px-4 py-10">
-        <h1 className="text-4xl font-bold">Admin dashboard</h1>
+      <main id="main" className={cn(shell, "pb-14 pt-8")}>
+        <h1 className="text-5xl">Admin</h1>
 
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-          {statBlocks.map((s) => (
-            <Panel key={s.n} className="p-4">
-              <SectionNumber number={s.n} title={s.title}>
-                <p className="text-3xl font-bold">{s.value}</p>
-              </SectionNumber>
-            </Panel>
+        <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {totals.map(([name, value]) => (
+            <div key={name} className="flex flex-col-reverse justify-end bg-muted p-5">
+              <dt>{name}</dt>
+              <dd className="font-heading text-5xl font-bold">{value}</dd>
+            </div>
           ))}
-        </div>
+        </dl>
 
-        <section className="mt-10">
-          <h2 className="text-2xl font-bold">Engagement (last 6 weeks)</h2>
-          <Panel className="mt-4 p-4">
+        <Section title="Last 6 weeks">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -75,47 +85,41 @@ export default async function AdminPage() {
               <TableBody>
                 {stats.weeklyTrend.map((w) => (
                   <TableRow key={w.weekStart}>
-                    <TableCell>{w.weekStart}</TableCell>
+                    <TableCell>{formatDate(w.weekStart)}</TableCell>
                     <TableCell>{w.posts}</TableCell>
                     <TableCell>{w.likes}</TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          </Panel>
-        </section>
+          </Section>
 
         {restorations.length > 0 && (
-          <section className="mt-10">
-            <h2 className="text-2xl font-bold">Restoration requests</h2>
-            <Panel className="mt-4 p-4">
+          <Section title="People asking for their account back">
               <Table>
                 <TableHeader>
                   <TableRow>
                     <TableHead>User</TableHead>
                     <TableHead>Requested</TableHead>
-                    <TableHead />
+                    <TableHead><span className="sr-only">Action</span></TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {restorations.map((r) => (
                     <TableRow key={r.id}>
                       <TableCell>{r.displayName} ({r.email})</TableCell>
-                      <TableCell>{r.requestedAt.slice(0, 10)}</TableCell>
+                      <TableCell>{formatDate(r.requestedAt)}</TableCell>
                       <TableCell>
-                        <ToggleUserActiveButton uid={r.uid} makeActive label="Restore" />
+                        <ToggleUserActiveButton uid={r.uid} makeActive label="Switch on" />
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
-            </Panel>
-          </section>
+            </Section>
         )}
 
-        <section className="mt-10">
-          <h2 className="text-2xl font-bold">Users</h2>
-          <Panel className="mt-4 p-4">
+        <Section title="Users">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -123,7 +127,7 @@ export default async function AdminPage() {
                   <TableHead>Email</TableHead>
                   <TableHead>Role</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead />
+                  <TableHead><span className="sr-only">Action</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -132,13 +136,13 @@ export default async function AdminPage() {
                     <TableCell>{u.displayName}</TableCell>
                     <TableCell>{u.email}</TableCell>
                     <TableCell>{u.role}</TableCell>
-                    <TableCell>{u.isActive ? "active" : "deactivated"}</TableCell>
+                    <TableCell>{u.isActive ? "On" : "Switched off"}</TableCell>
                     <TableCell>
                       {u.uid !== user.uid && (
                         <ToggleUserActiveButton
                           uid={u.uid}
                           makeActive={!u.isActive}
-                          label={u.isActive ? "Deactivate" : "Reactivate"}
+                          label={u.isActive ? "Switch off" : "Switch on"}
                         />
                       )}
                     </TableCell>
@@ -146,62 +150,61 @@ export default async function AdminPage() {
                 ))}
               </TableBody>
             </Table>
-          </Panel>
-        </section>
+          </Section>
 
-        <section className="mt-10">
-          <h2 className="text-2xl font-bold">Recent posts</h2>
-          <Panel className="mt-4 p-4">
+        <Section title="Recent posts">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Title</TableHead>
+                  <TableHead>Topic</TableHead>
                   <TableHead>Author</TableHead>
                   <TableHead>Date</TableHead>
-                  <TableHead />
+                  <TableHead><span className="sr-only">Action</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {posts.posts.map((p) => (
+                {posts.slice(0, 30).map((p) => (
                   <TableRow key={p.id}>
                     <TableCell>
-                      <a href={`/post/${p.id}`} className="underline">{p.title}</a>
+                      <Link href={`/post/${p.id}`} className="underline underline-offset-4">{p.title}</Link>
+                    </TableCell>
+                    <TableCell>
+                      <span style={topicStyle(topicOf(p))} className="whitespace-nowrap bg-topic px-2.5 py-1">
+                        {topicOf(p).name}
+                      </span>
                     </TableCell>
                     <TableCell>{p.authorName}</TableCell>
-                    <TableCell>{p.createdAt.slice(0, 10)}</TableCell>
+                    <TableCell className="whitespace-nowrap">{formatDate(p.createdAt)}</TableCell>
                     <TableCell><AdminDeletePostButton postId={p.id} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          </Panel>
-        </section>
+          </Section>
 
-        <section className="mt-10">
-          <h2 className="text-2xl font-bold">Recent comments</h2>
-          <Panel className="mt-4 p-4">
+        <Section title="Recent comments">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Author</TableHead>
                   <TableHead>Comment</TableHead>
                   <TableHead>Date</TableHead>
-                  <TableHead />
+                  <TableHead><span className="sr-only">Action</span></TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {comments.map((c) => (
                   <TableRow key={c.id}>
                     <TableCell>{c.authorName}</TableCell>
-                    <TableCell className="max-w-md truncate">{c.content}</TableCell>
-                    <TableCell>{c.createdAt.slice(0, 10)}</TableCell>
+                    <TableCell className="min-w-[24ch] max-w-prose [overflow-wrap:anywhere]">{c.content}</TableCell>
+                    <TableCell className="whitespace-nowrap">{c.createdAt && formatDate(c.createdAt)}</TableCell>
                     <TableCell><AdminDeleteCommentButton commentId={c.id} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          </Panel>
-        </section>
+          </Section>
       </main>
     </>
   );

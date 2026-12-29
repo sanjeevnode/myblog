@@ -3,19 +3,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toggleLike } from "@/lib/engagement/actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { toast } from "sonner";
 
 export function EngagementBar({
   postId,
   likeCount,
-  commentCount,
   liked,
   signedIn,
 }: {
   postId: string;
   likeCount: number;
-  commentCount: number;
   liked: boolean;
   signedIn: boolean;
 }) {
@@ -32,18 +30,19 @@ export function EngagementBar({
       await toggleLike(postId);
       router.refresh();
     } catch {
-      toast.error("Could not update like — try again shortly.");
+      toast.error("Your like was not saved. Try again in a minute.");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="flex items-center gap-3 border-y-2 border-border py-3">
-      <Button size="sm" variant={liked ? "solid" : "default"} onClick={like} disabled={busy}>
-        {liked ? "♥ Liked" : "♡ Like"} · {likeCount}
+    <div className="mt-10 flex flex-wrap items-center gap-3">
+      <Button size="lg" variant={liked ? "default" : "solid"} aria-pressed={liked} onClick={like} disabled={busy}>
+        {liked ? "You like this post" : "Like this post"}
       </Button>
-      <span className="text-sm text-muted-foreground">{commentCount} comments</span>
+      <a href="#comments" className={buttonVariants({ size: "lg" })}>Write a comment</a>
+      {likeCount > 0 && <p>{likeCount} {likeCount === 1 ? "like" : "likes"}</p>}
     </div>
   );
 }

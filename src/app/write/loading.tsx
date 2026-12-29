@@ -1,13 +1,15 @@
-import { HeaderSkeleton, Skeleton } from "@/components/ds/skeleton";
+import { Skeleton } from "@/components/ds/skeleton";
+import { SiteHeader } from "@/components/layout/site-header";
 
 export default function WriteLoading() {
   return (
     <>
-      <HeaderSkeleton />
-      <main className="mx-auto max-w-5xl px-4 py-10">
-        <Skeleton className="aspect-[3/1] w-full border-2 border-dashed border-border" />
-        <Skeleton className="mt-6 h-12 w-3/4" />
-        <Skeleton className="mt-6 h-96 w-full border-2 border-border" />
+      <SiteHeader user={undefined} />
+      <main id="main" className="mx-auto w-full max-w-[1000px] px-3 pb-14 pt-8 sm:px-6">
+        <Skeleton className="h-12 w-72" />
+        <Skeleton className="mt-6 h-20" />
+        <Skeleton className="mt-6 h-48" />
+        <Skeleton className="mt-6 h-96" />
       </main>
     </>
   );

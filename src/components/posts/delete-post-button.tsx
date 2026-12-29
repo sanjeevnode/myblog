@@ -17,12 +17,12 @@ export function DeletePostButton({ postId }: { postId: string }) {
   const [busy, setBusy] = useState(false);
   return (
     <Dialog>
-      <DialogTrigger render={<Button size="sm" />}>Delete</DialogTrigger>
+      <DialogTrigger render={<Button />}>Delete</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete this post?</DialogTitle>
           <DialogDescription>
-            This permanently removes the post and cannot be undone.
+            The post, its likes and its comments disappear from the blog. You cannot undo this.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { addComment, deleteComment } from "@/lib/engagement/actions";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import type { CommentDoc } from "@/lib/posts/types";
+import { formatDate } from "@/lib/utils";
 
 export function CommentsSection({
   postId,
@@ -36,7 +38,7 @@ export function CommentsSection({
       setText("");
       router.refresh();
     } catch {
-      toast.error("Could not post comment — try again shortly.");
+      toast.error("Your comment was not posted. Try again in a minute.");
     } finally {
       setBusy(false);
     }
@@ -45,54 +47,54 @@ export function CommentsSection({
   async function remove(commentId: string) {
     const result = await deleteComment(commentId).catch(() => null);
     if (!result?.ok) {
-      toast.error(result?.error ?? "Could not delete comment");
+      toast.error(result?.error ?? "The comment was not deleted. Try again in a minute.");
       return;
     }
     router.refresh();
   }
 
   return (
-    <section className="mt-8">
-      <h2 className="text-2xl font-bold">Comments</h2>
+    <section id="comments" aria-labelledby="comments-title" className="mt-14 scroll-mt-6">
+      <h2 id="comments-title" className="text-3xl">Comments</h2>
       {currentUid ? (
-        <div className="mt-4 space-y-2">
+        <div className="mt-5 space-y-3">
           <Textarea
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Add a comment…"
+            aria-label="Your comment"
+            placeholder="What do you think?"
+            maxLength={2000}
             rows={3}
           />
-          <Button size="sm" variant="solid" onClick={submit} disabled={busy || !text.trim()}>
-            Comment
+          <Button variant="solid" size="lg" onClick={submit} disabled={busy || !text.trim()}>
+            {busy ? "Posting…" : "Post comment"}
           </Button>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-muted-foreground">Sign in to comment.</p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <p>You need an account to comment.</p>
+          <Link href="/login" className={buttonVariants()}>Sign in</Link>
+        </div>
       )}
-      <div className="mt-6 space-y-4">
+      <ul className="mt-8 divide-y-3 divide-black">
         {comments.map((c) => {
           const canDelete = currentUid === c.authorId || isPostOwner || isAdminUser;
           return (
-            <div key={c.id} className="border-2 border-border p-4">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="text-sm font-bold">{c.authorName || "Anonymous"}</p>
-                <p className="text-xs text-muted-foreground">
-                  {new Date(c.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}
-                </p>
-              </div>
-              <p className="mt-2 whitespace-pre-wrap text-[0.95rem]">{c.content}</p>
+            <li key={c.id} className="py-6">
+              <p>
+                <strong>{c.authorName || "Anonymous"}</strong>, {formatDate(c.createdAt)}
+              </p>
+              <p className="mt-2 whitespace-pre-wrap [overflow-wrap:anywhere]">{c.content}</p>
               {canDelete && (
-                <Button size="xs" className="mt-3" onClick={() => remove(c.id)}>
-                  Delete
+                <Button size="xs" className="mt-4" onClick={() => remove(c.id)}>
+                  Delete comment
                 </Button>
               )}
-            </div>
+            </li>
           );
         })}
-        {comments.length === 0 && (
-          <p className="text-sm text-muted-foreground">No comments yet.</p>
-        )}
-      </div>
+      </ul>
+      {comments.length === 0 && <p>No comments yet.</p>}
     </section>
   );
 }

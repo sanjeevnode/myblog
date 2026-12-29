@@ -1,17 +1,26 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Inter, Lora } from "next/font/google";
+import { Atkinson_Hyperlegible, Gabarito } from "next/font/google";
 import { cn } from "@/lib/utils";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { Toaster } from "@/components/ui/sonner";
 import { SiteFooter } from "@/components/layout/site-footer";
 import NextTopLoader from "nextjs-toploader";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
-const lora = Lora({ subsets: ["latin"], variable: "--font-lora", weight: ["400", "500", "600", "700"] });
+const display = Gabarito({ subsets: ["latin"], variable: "--font-display" });
+const text = Atkinson_Hyperlegible({
+  subsets: ["latin"],
+  variable: "--font-text",
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+});
 
 export const metadata: Metadata = {
-  title: "BlogGen",
-  description: "An editorial black & white blog",
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE_NAME}: everyday tech, explained`, template: `%s | ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_IN" },
+  alternates: { types: { "application/rss+xml": "/feed.xml" } },
 };
 
 export default function RootLayout({
@@ -20,10 +29,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", inter.variable, lora.variable)}>
+    <html lang="en" className={cn("font-sans", display.variable, text.variable)}>
       <body className="flex min-h-screen flex-col antialiased">
-        <NextTopLoader color="#000" height={3} showSpinner={false} shadow={false} />
-        <div className="flex-1">{children}</div>
+        <a
+          href="#main"
+          className="sr-only z-50 bg-black px-6 py-4 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        >
+          Skip to the page
+        </a>
+        <NextTopLoader color="#000" height={4} showSpinner={false} shadow={false} />
+        <div className="flex flex-1 flex-col">{children}</div>
         <SiteFooter />
         <Toaster />
       </body>

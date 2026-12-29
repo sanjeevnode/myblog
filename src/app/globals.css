@@ -3,33 +3,8 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  /* Reference-style hard shadow: visible bottom/right edge, primary containers only */
-  .shadow-panel {
-    box-shadow: 4px 4px 0 0 #000;
-  }
-  /* Full-width padded shell from 1400px; below that, max-w-5xl stays. */
-  @media (min-width: 1400px) {
-    .shell-wide {
-      max-width: none;
-      padding-left: 2.5rem;
-      padding-right: 2.5rem;
-    }
-  }
-}
-
 @layer base {
-  .theme {
-    --font-heading: var(--font-lora), Georgia, serif;
-    --font-sans: var(--font-sans);
-  }
-  /*
-   * Strict editorial black & white theme (see plan.md UI spec).
-   * Only #000, #fff and grayscale. #6b6b6b for meta text. No dark mode in v1.
-   */
+  /* Colour by topic. A colour always means a topic (see src/lib/posts/topics.ts); everything else is black and white. */
   :root {
     --background: #ffffff;
     --foreground: #000000;
@@ -39,92 +14,161 @@
     --popover-foreground: #000000;
     --primary: #000000;
     --primary-foreground: #ffffff;
-    --secondary: #f5f5f5;
+    --secondary: #f2f2f2;
     --secondary-foreground: #000000;
-    --muted: #f5f5f5;
-    --muted-foreground: #6b6b6b;
+    --muted: #f2f2f2;
+    --muted-foreground: #4d4d4d;
     --accent: #000000;
     --accent-foreground: #ffffff;
     --destructive: #000000;
     --border: #000000;
     --input: #000000;
     --ring: #000000;
-    --chart-1: #dedede;
-    --chart-2: #6b6b6b;
-    --chart-3: #4a4a4a;
-    --chart-4: #2e2e2e;
-    --chart-5: #111111;
     --radius: 0rem;
-    --sidebar: #ffffff;
-    --sidebar-foreground: #000000;
-    --sidebar-primary: #000000;
-    --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #000000;
-    --sidebar-accent-foreground: #ffffff;
-    --sidebar-border: #000000;
-    --sidebar-ring: #000000;
-    --highlight: oklch(0.852 0.199 91.936);
-    --brand: oklch(0.623 0.214 259.815);
+    --topic: #f2f2f2;
   }
   * {
     border-color: var(--border);
-    outline-color: var(--ring);
-    border-radius: 0 !important; /* hard rule: zero radius everywhere */
+    border-radius: 0 !important; /* square corners everywhere */
   }
-  body {
-    @apply bg-background text-foreground;
+  :focus-visible {
+    outline: 4px solid var(--ring);
+    outline-offset: 3px;
   }
   html {
     @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-lg text-foreground;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-lora), Georgia, serif;
-    font-weight: 700;
+    @apply font-heading font-bold;
+    letter-spacing: -0.015em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  h1 {
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-/* Rendered post body + editor content share the same editorial typography */
 @layer components {
+  /* A tile measures itself, so its title and picture fit any width it is given. */
+  .tile {
+    container-type: inline-size;
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .tile-title-stack { font-size: clamp(1.625rem, 7.6cqi, 2.5rem); }
+  .tile-title-side { font-size: clamp(1.5rem, 6.6cqi, 2.125rem); }
+  .tile-title-bare { font-size: clamp(2rem, 11cqi, 3.5rem); }
+  .tile-title-lead {
+    font-size: clamp(2.625rem, 7.4cqi, 4.25rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+  }
+
+  /* Covers are printed in the topic's colour: a grey picture under a layer of ink. */
+  .cover-image {
+    filter: grayscale(1) contrast(1.3) brightness(1.12);
+    transition: filter 300ms ease-out;
+  }
+  .cover-ink {
+    background: var(--topic);
+    mix-blend-mode: multiply;
+    transition: opacity 300ms ease-out;
+  }
+  /* Pointing at a tile lifts the ink and shows the picture's own colours. */
+  @media (hover: hover) {
+    .tile:hover .cover-image { filter: none; }
+    .tile:hover .cover-ink { opacity: 0; }
+  }
+  .tile:focus-visible .cover-image { filter: none; }
+  .tile:focus-visible .cover-ink { opacity: 0; }
+
+  /* Rendered posts and the editor share the same typography. */
   .article-content, .prose-editor .ProseMirror {
+    font-size: 1.3125rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  .article-content > * + *, .prose-editor .ProseMirror > * + * { margin-top: 1.25rem; }
+  .article-content h1, .prose-editor .ProseMirror h1,
+  .article-content h2, .prose-editor .ProseMirror h2 { font-size: 2.125rem; line-height: 1.1; letter-spacing: -0.015em; margin-top: 2.75rem; }
+  .article-content h3, .prose-editor .ProseMirror h3 { font-size: 1.75rem; line-height: 1.12; margin-top: 2.5rem; }
+  .article-content > :first-child, .prose-editor .ProseMirror > :first-child { margin-top: 0; }
+  .article-content :is(h1, h2, h3) + *, .prose-editor .ProseMirror :is(h1, h2, h3) + * { margin-top: 0.75rem; }
+
+  .article-content :is(ul, ol) > li, .prose-editor .ProseMirror :is(ul, ol) > li {
+    position: relative;
+    padding-left: 2.75rem;
+  }
+  .article-content li + li, .prose-editor .ProseMirror li + li { margin-top: 1.25rem; }
+  .article-content li > * + *, .prose-editor .ProseMirror li > * + * { margin-top: 0.75rem; }
+  .article-content li::before, .prose-editor .ProseMirror li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.2em;
+    width: 1.625rem;
+    height: 1.625rem;
+    background: var(--topic);
+  }
+  .article-content ol, .prose-editor .ProseMirror ol { counter-reset: item; }
+  .article-content ol > li, .prose-editor .ProseMirror ol > li { counter-increment: item; }
+  .article-content ol > li::before, .prose-editor .ProseMirror ol > li::before {
+    content: counter(item);
     font-size: 1.0625rem;
-    line-height: 1.75;
+    font-weight: 700;
+    line-height: 1.625rem;
+    text-align: center;
   }
-  .article-content > * + *, .prose-editor .ProseMirror > * + * {
-    margin-top: 0.9em;
-  }
-  .article-content h1, .prose-editor .ProseMirror h1 { font-size: 2rem; margin-top: 1.4em; }
-  .article-content h2, .prose-editor .ProseMirror h2 { font-size: 1.5rem; margin-top: 1.3em; }
-  .article-content h3, .prose-editor .ProseMirror h3 { font-size: 1.25rem; margin-top: 1.2em; }
+
   .article-content blockquote, .prose-editor .ProseMirror blockquote {
-    border-left: 3px solid #000;
-    padding-left: 1rem;
-    color: #6b6b6b;
+    background: var(--topic);
+    padding: 1.5rem;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-size: 1.625rem;
+    line-height: 1.25;
   }
-  .article-content ul, .prose-editor .ProseMirror ul { list-style: disc; padding-left: 1.5rem; }
-  .article-content ol, .prose-editor .ProseMirror ol { list-style: decimal; padding-left: 1.5rem; }
   .article-content pre, .prose-editor .ProseMirror pre {
-    border: 2px solid #000;
-    background: #f5f5f5;
-    padding: 0.75rem 1rem;
+    background: var(--muted);
+    padding: 1rem 1.25rem;
     overflow-x: auto;
-    font-size: 0.875rem;
+    font-size: 1rem;
   }
   .article-content code, .prose-editor .ProseMirror code {
-    background: #f5f5f5;
+    background: var(--muted);
     padding: 0.1em 0.3em;
     font-size: 0.9em;
   }
-  .article-content pre code, .prose-editor .ProseMirror pre code { background: transparent; padding: 0; }
-  .article-content a, .prose-editor .ProseMirror a { text-decoration: underline; }
+  .article-content pre code, .prose-editor .ProseMirror pre code { background: transparent; padding: 0; font-size: 1em; }
+  .article-content a, .prose-editor .ProseMirror a {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-decoration-color: var(--topic);
+    text-underline-offset: 4px;
+  }
+  .article-content a:hover { background: var(--topic); }
   .prose-editor .ProseMirror p.is-editor-empty:first-child::before {
     content: attr(data-placeholder);
-    color: #6b6b6b;
+    color: var(--muted-foreground);
     float: left;
     height: 0;
     pointer-events: none;
-  }
-  .dark {
-    --highlight: oklch(0.852 0.199 91.936);
-    --brand: oklch(0.707 0.165 254.624);
   }
 }

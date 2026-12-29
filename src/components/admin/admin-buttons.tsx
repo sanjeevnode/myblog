@@ -17,10 +17,10 @@ function useAction() {
     setBusy(true);
     try {
       const result = await fn();
-      if (!result.ok) toast.error(result.error ?? "Action failed");
+      if (!result.ok) toast.error(result.error ?? "That did not work. Try again in a minute.");
       router.refresh();
     } catch {
-      toast.error("Action failed");
+      toast.error("That did not work. Try again in a minute.");
     } finally {
       setBusy(false);
     }
