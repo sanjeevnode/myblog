@@ -101,6 +101,93 @@
   .tile:focus-visible .cover-image { filter: none; }
   .tile:focus-visible .cover-ink { opacity: 0; }
 
+  /*
+   * The opening of the home page (post-stage.tsx): nine places on an 8 by 8 grid that fills
+   * one screen. Each number set is read by a grid line and by the tile that belongs to it.
+   */
+  .stage {
+    display: grid;
+    grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+    gap: 0.75rem;
+    height: max(40rem, 100svh);
+    padding-block: 0.75rem;
+  }
+  .stage > * {
+    grid-column: var(--c) / span var(--cs);
+    grid-row: var(--r) / span var(--rs);
+  }
+  .stage > :nth-child(9n + 1) { --c: 1; --cs: 8; --r: 1; --rs: 4; }
+  .stage > :nth-child(9n + 2) { --c: 1; --cs: 4; --r: 5; --rs: 2; }
+  .stage > :nth-child(9n + 3) { --c: 5; --cs: 4; --r: 5; --rs: 2; }
+  .stage > :nth-child(9n + 4) { --c: 1; --cs: 4; --r: 7; --rs: 2; }
+  .stage > :nth-child(9n + 5) { --c: 5; --cs: 4; --r: 7; --rs: 2; }
+  .stage > :nth-child(9n + 6), .stage > :nth-child(9n + 7),
+  .stage > :nth-child(9n + 8), .stage > :nth-child(9n + 9) { display: none; }
+  @media (min-width: 1024px) {
+    .stage-title { font-size: clamp(1.125rem, min(8.4cqi, 12cqb), 2.5rem); }
+    .stage > :nth-child(9n + 1) { --c: 3; --cs: 4; --r: 3; --rs: 4; }
+    .stage > :nth-child(9n + 2) { --c: 3; --cs: 3; --r: 1; --rs: 2; }
+    .stage > :nth-child(9n + 3) { --c: 6; --cs: 3; --r: 1; --rs: 2; }
+    .stage > :nth-child(9n + 4) { --c: 1; --cs: 2; --r: 1; --rs: 4; }
+    .stage > :nth-child(9n + 5) { --c: 7; --cs: 2; --r: 3; --rs: 3; }
+    .stage > :nth-child(9n + 6) { --c: 7; --cs: 2; --r: 6; --rs: 3; display: flex; }
+    .stage > :nth-child(9n + 7) { --c: 4; --cs: 3; --r: 7; --rs: 2; display: flex; }
+    .stage > :nth-child(9n + 8) { --c: 1; --cs: 3; --r: 7; --rs: 2; display: flex; }
+    .stage > :nth-child(9n + 9) { --c: 1; --cs: 2; --r: 5; --rs: 2; display: flex; }
+  }
+  .stage > .tile { container-type: size; overflow: hidden; }
+  .stage > span { display: none; }
+  .stage-title { font-size: clamp(1rem, min(10.5cqi, 12cqb), 2.5rem); }
+  .stage-title-lead {
+    font-size: clamp(1.75rem, min(10.9cqi, 10cqb), 4.25rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+      .stage-track { height: 165svh; view-timeline: --stage block; }
+      .stage-window { position: sticky; top: 0; overflow: clip; }
+      .stage > * {
+        /* How far the middle of this place is from the middle of the newest post, in screens. */
+        --x: calc((var(--c) - 1 + var(--cs) / 2) / 8 - 0.5);
+        --y: calc((var(--r) - 1 + var(--rs) / 2) / 8 - var(--middle));
+        /* On a phone the newest post stays at the top and the next ones come up from below. */
+        --middle: 0.25;
+        --spread: 0.5;
+        --zoom: 1;
+        animation: stage-gather cubic-bezier(0.3, 0.1, 0.4, 1) both;
+        animation-timeline: --stage;
+        animation-range: contain contain 90%; /* the finished grid rests for a moment */
+      }
+      .stage > span {
+        display: block;
+        position: relative;
+        animation-name: stage-gather, stage-lines;
+      }
+      .stage > span::before, .stage > span::after { content: ""; position: absolute; border: 0 solid #d9d9d9; }
+      .stage > span::before { inset: 0 -300vw; border-block-width: 1px; }
+      .stage > span::after { inset: -300vh 0; border-inline-width: 1px; }
+      /* A tile reached with the keyboard must be on the screen, so the grid closes at once. */
+      .stage:has(.tile:not(:nth-child(9n + 1)):focus-visible) > * { animation: none; }
+      @media (min-width: 1024px) {
+        .stage-track { height: 210svh; }
+        .stage > * { --middle: 0.5; --spread: 1.15; --zoom: 1.5; }
+        .stage > :nth-child(9n + 1) { --lift: -7svh; }
+      }
+    }
+  }
+  @keyframes stage-gather {
+    from {
+      transform: translate(calc(var(--x) * var(--spread) * 100vw), calc(var(--y) * var(--spread) * 100svh + var(--lift, 0svh))) scale(var(--zoom));
+    }
+  }
+  @keyframes stage-lines {
+    70% { opacity: 1; }
+    to { opacity: 0; }
+  }
+
   /* Rendered posts and the editor share the same typography. */
   .article-content, .prose-editor .ProseMirror {
     font-size: 1.3125rem;
