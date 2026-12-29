@@ -195,10 +195,16 @@
   }
 
   /* An article on a wide screen (post-map.tsx and the post page). */
-  .post-columns { timeline-scope: --post; }
+  .post-columns {
+    timeline-scope: --post;
+    --soft: color-mix(in srgb, var(--topic) 40%, white);
+  }
   .post-text { view-timeline: --post block; }
   @media (min-width: 1024px) {
     .post-columns { grid-template-columns: minmax(0, 42.5rem) minmax(0, 1fr); }
+    /* Beside the text the colours stay quiet, so the eye stays on the words. */
+    .post-columns aside .tile { background: var(--muted); }
+    .post-columns aside .cover-ink { background: var(--soft); }
   }
   @media (min-width: 1280px) {
     .post-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 42.5rem) minmax(0, 1fr); }
@@ -209,13 +215,13 @@
   }
   .post-map {
     container-type: inline-size;
-    background: color-mix(in srgb, var(--topic) 30%, white);
+    background: var(--muted);
   }
   .post-map > a { font-size: clamp(1.125rem, 6.4cqi, 1.875rem); line-height: 1.12; }
   .post-map-fill {
     position: absolute;
     inset: 0;
-    background: var(--topic);
+    background: var(--soft);
     transform: scaleY(0);
     transform-origin: top;
   }
