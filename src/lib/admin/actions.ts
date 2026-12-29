@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidateTag } from "next/cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { adminAuth, adminDb } from "@/lib/firebase/admin";
 import { requireUser, isAdmin } from "@/lib/auth/session";
@@ -16,8 +16,6 @@ export async function adminDeletePost(postId: string) {
   await requireAdmin();
   await adminDb.doc(`posts/${postId}`).delete();
   revalidateTag(POSTS_TAG);
-  revalidatePath("/");
-  revalidatePath("/admin");
   return { ok: true as const };
 }
 
@@ -29,7 +27,6 @@ export async function adminDeleteComment(commentId: string) {
   await adminDb.doc(`posts/${snap.data()!.postId}`).update({
     commentCount: FieldValue.increment(-1),
   }).catch(() => {});
-  revalidatePath("/admin");
   return { ok: true as const };
 }
 
@@ -51,6 +48,5 @@ export async function setUserActive(uid: string, isActive: boolean) {
     pending.docs.forEach((d) => batch.update(d.ref, { status: "resolved" }));
     await batch.commit();
   }
-  revalidatePath("/admin");
   return { ok: true as const };
 }

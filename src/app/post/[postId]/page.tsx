@@ -5,7 +5,7 @@ import { getCurrentUser, isAdmin } from "@/lib/auth/session";
 import { getPost, getPostIndex } from "@/lib/posts/queries";
 import { getComments, hasLiked } from "@/lib/engagement/queries";
 import { topicOf, topicStyle } from "@/lib/posts/topics";
-import { firstParagraph, readMinutes, type Post } from "@/lib/posts/types";
+import { readMinutes } from "@/lib/posts/types";
 import { cloudinary } from "@/lib/image-loader";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { Cover } from "@/components/posts/cover";
@@ -22,26 +22,25 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: { postId: string } };
 
-const shareImage = (post: Post) =>
-  post.coverImageUrl && cloudinary(post.coverImageUrl, "c_fill,g_center,w_1200,h_630/f_jpg,q_auto");
+const shareImage = (cover: string | null) =>
+  cover && cloudinary(cover, "c_fill,g_center,w_1200,h_630/f_jpg,q_auto");
 
+// Next runs this for every tile that scrolls into view, so it reads the cached list, not the database.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const post = await getPost(params.postId);
-  if (!post || !post.published) notFound();
-  const description = firstParagraph(post.content).slice(0, 160);
-  const image = shareImage(post);
+  const post = (await getPostIndex()).find((p) => p.id === params.postId);
+  if (!post) return {};
+  const image = shareImage(post.coverImageUrl);
   return {
     title: post.title,
-    description,
+    description: post.excerpt,
     alternates: { canonical: `/post/${post.id}` },
     openGraph: {
       type: "article",
       siteName: SITE_NAME,
       url: `/post/${post.id}`,
       title: post.title,
-      description,
+      description: post.excerpt,
       publishedTime: post.createdAt,
-      modifiedTime: post.updatedAt,
       authors: [post.authorName],
       images: image ? [{ url: image, width: 1200, height: 630 }] : [],
     },
@@ -72,7 +71,7 @@ export default async function PostPage({ params }: Props) {
     datePublished: post.createdAt,
     dateModified: post.updatedAt,
     author: { "@type": "Person", name: post.authorName },
-    image: shareImage(post) ?? undefined,
+    image: shareImage(post.coverImageUrl) ?? undefined,
     mainEntityOfPage: `${SITE_URL}/post/${post.id}`,
   };
 

@@ -76,7 +76,8 @@
   .tile-title-side { font-size: clamp(1.5rem, 6.6cqi, 2.125rem); }
   .tile-title-bare { font-size: clamp(2rem, 11cqi, 3.5rem); }
   .tile-title-lead {
-    font-size: clamp(2.625rem, 7.4cqi, 4.25rem);
+    /* The first part keeps a 15 letter word on one line on a small phone. */
+    font-size: clamp(2rem, min(10.9cqi, 1.5rem + 4.8cqi), 4.25rem);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 0.98;

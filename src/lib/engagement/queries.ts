@@ -1,13 +1,12 @@
 import "server-only";
 import { adminDb } from "@/lib/firebase/admin";
+import { orTimeout } from "@/lib/or-timeout";
 import type { CommentDoc } from "@/lib/posts/types";
 
 export async function getComments(postId: string): Promise<CommentDoc[]> {
-  const snap = await adminDb
-    .collection("comments")
-    .where("postId", "==", postId)
-    .orderBy("createdAt", "asc")
-    .get();
+  const snap = await orTimeout(
+    adminDb.collection("comments").where("postId", "==", postId).orderBy("createdAt", "asc").get()
+  );
   return snap.docs.map((d) => ({
     id: d.id,
     postId: d.data().postId,
@@ -20,6 +19,6 @@ export async function getComments(postId: string): Promise<CommentDoc[]> {
 
 export async function hasLiked(postId: string, uid: string | undefined) {
   if (!uid) return false;
-  const snap = await adminDb.doc(`likes/${postId}_${uid}`).get();
+  const snap = await orTimeout(adminDb.doc(`likes/${postId}_${uid}`).get());
   return snap.exists;
 }

@@ -55,7 +55,7 @@ export function PostTile({
         <h2
           className={cn(
             shape === "lead" ? "tile-title-lead" : !cover ? "tile-title-bare" : side ? "tile-title-side" : "tile-title-stack",
-            "underline decoration-transparent decoration-[0.08em] underline-offset-[0.12em] group-hover:decoration-current"
+            "max-w-full underline decoration-transparent decoration-[0.08em] underline-offset-[0.12em] group-hover:decoration-current"
           )}
         >
           {post.title}

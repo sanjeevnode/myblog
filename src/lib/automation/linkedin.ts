@@ -32,6 +32,7 @@ export async function publishSummary(text: string): Promise<string> {
         method: "POST",
         headers,
         body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(20_000),
       });
       if (res.status === 201) {
         return res.headers.get("x-restli-id") ?? "";
@@ -49,6 +50,8 @@ export async function publishSummary(text: string): Promise<string> {
     } catch (err) {
       // 4xx errors are terminal; only network/5xx failures are retried.
       if (err instanceof Error && /rejected post|token expired/.test(err.message)) throw err;
+      // LinkedIn may have taken the post before the time ran out, so a retry could post it twice.
+      if (err instanceof Error && err.name === "TimeoutError") throw err;
       lastError = err;
     }
     console.warn(`[automation] linkedin attempt ${attempt} failed:`, lastError);

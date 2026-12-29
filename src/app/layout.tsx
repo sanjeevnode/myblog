@@ -20,7 +20,6 @@ export const metadata: Metadata = {
   title: { default: `${SITE_NAME}: everyday tech, explained`, template: `%s | ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_IN" },
-  alternates: { types: { "application/rss+xml": "/feed.xml" } },
 };
 
 export default function RootLayout({
@@ -30,10 +29,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cn("font-sans", display.variable, text.variable)}>
+      <head>
+        {/* Here and not in metadata: pages that set their own canonical address would drop it. */}
+        <link rel="alternate" type="application/rss+xml" title={SITE_NAME} href="/feed.xml" />
+      </head>
       <body className="flex min-h-screen flex-col antialiased">
         <a
           href="#main"
-          className="sr-only z-50 bg-black px-6 py-4 font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+          className="sr-only z-50 bg-black font-bold text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:px-6 focus:py-4"
         >
           Skip to the page
         </a>

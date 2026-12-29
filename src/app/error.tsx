@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SITE_NAME } from "@/lib/site";
 import { cn, shell } from "@/lib/utils";
 
-export default function ErrorPage({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function ErrorPage({ error }: { error: Error & { digest?: string } }) {
   useEffect(() => console.error(error), [error]);
 
   return (
@@ -17,7 +17,8 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <p className="mb-8 mt-6 max-w-[44ch] text-2xl leading-snug">
         The blog could not reach its posts just now. Wait a minute, then try again.
       </p>
-      <Button variant="solid" size="lg" onClick={reset}>Try again</Button>
+      {/* reset() would only draw the same failed answer again, it does not ask the server. */}
+      <Button variant="solid" size="lg" onClick={() => window.location.reload()}>Try again</Button>
     </main>
   );
 }

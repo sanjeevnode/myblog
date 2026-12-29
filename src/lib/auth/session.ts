@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { adminAuth, adminDb } from "@/lib/firebase/admin";
+import { orTimeout } from "@/lib/or-timeout";
 
 const SESSION_COOKIE = "__session";
 const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
@@ -37,7 +38,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   if (!cookie) return null;
   try {
     const decoded = await adminAuth.verifySessionCookie(cookie, true);
-    const snap = await adminDb.doc(`users/${decoded.uid}`).get();
+    const snap = await orTimeout(adminDb.doc(`users/${decoded.uid}`).get());
     if (!snap.exists) return null;
     const data = snap.data()!;
     return {

@@ -1,6 +1,8 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+// No revalidatePath here: it would also throw away the cached list of all posts, and the
+// buttons already call router.refresh() on a page that is never cached.
+
 import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin";
 import { requireUser, isAdmin } from "@/lib/auth/session";
@@ -71,7 +73,6 @@ export async function toggleLike(postId: string) {
       postId,
     });
   }
-  revalidatePath(`/post/${postId}`);
   return { ok: true as const, liked };
 }
 
@@ -103,7 +104,6 @@ export async function addComment(postId: string, content: string) {
     postId,
     commentId: commentRef.id,
   });
-  revalidatePath(`/post/${postId}`);
   return { ok: true as const };
 }
 
@@ -127,6 +127,5 @@ export async function deleteComment(commentId: string) {
   await adminDb.doc(`posts/${comment.postId}`).update({
     commentCount: FieldValue.increment(-1),
   });
-  revalidatePath(`/post/${comment.postId}`);
   return { ok: true as const };
 }
