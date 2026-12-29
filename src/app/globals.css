@@ -138,6 +138,7 @@
   .stage > .tile { container-type: size; overflow: hidden; }
   .stage > span { display: none; }
   .stage-title { font-size: clamp(1rem, min(10.5cqi, 12cqb), 2.5rem); }
+  .stage-title-bare { font-size: clamp(1rem, min(10.5cqi, 14.5cqb), 3rem); }
   .stage-title-lead {
     font-size: clamp(1.75rem, min(10.9cqi, 10cqb), 4.25rem);
     font-weight: 800;
@@ -171,6 +172,7 @@
       .stage > span::after { inset: -300vh 0; border-inline-width: 1px; }
       /* A tile reached with the keyboard must be on the screen, so the grid closes at once. */
       .stage:has(.tile:not(:nth-child(9n + 1)):focus-visible) > * { animation: none; }
+      .stage:has(.tile:not(:nth-child(9n + 1)):focus-visible) > span { display: none; }
       @media (min-width: 1024px) {
         .stage-track { height: 210svh; }
         .stage > * { --middle: 0.5; --spread: 1.15; --zoom: 1.5; }

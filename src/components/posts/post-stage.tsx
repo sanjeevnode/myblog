@@ -9,7 +9,7 @@ export const STAGE_SIZE = 9;
 export const STAGE_SIZE_PHONE = 5;
 
 // The wide, low places of the grid, where the cover goes beside the title. See .stage in globals.css.
-const LOW = new Set([1, 2, 6, 7, 8]);
+const LOW = new Set([1, 2, 6, 7]);
 
 /**
  * The opening of the home page. The newest post fills the screen, and while the
@@ -43,7 +43,7 @@ export function PostStage({ posts }: { posts: PostSummary[] }) {
                 >
                   <h2
                     className={cn(
-                      lead ? "stage-title-lead" : "stage-title",
+                      lead ? "stage-title-lead" : post.coverImageUrl ? "stage-title" : "stage-title-bare",
                       "max-w-full underline decoration-transparent decoration-[0.08em] underline-offset-[0.12em] group-hover:decoration-current"
                     )}
                   >
