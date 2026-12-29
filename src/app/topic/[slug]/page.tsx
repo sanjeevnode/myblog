@@ -18,7 +18,7 @@ const hrefFor = (slug: string) => (page?: number) => `/topic/${slug}${page ? `?p
 
 export function generateMetadata({ params, searchParams }: Props): Metadata {
   const topic = topicBySlug(params.slug);
-  if (!topic) notFound(); // here too, so the answer is a real 404 and not a streamed page
+  if (!topic) notFound();
   const { page } = pageOf([], searchParams.page);
   return {
     title: topic.name,

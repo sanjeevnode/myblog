@@ -1,7 +1,5 @@
 "use client";
 
-import { signOut as clientSignOut } from "firebase/auth";
-import { clientAuth } from "@/lib/firebase/client";
 import { signOut } from "@/lib/auth/actions";
 import { Button } from "@/components/ui/button";
 
@@ -9,7 +7,10 @@ export function SignOutButton() {
   return (
     <Button
       onClick={async () => {
-        await clientSignOut(clientAuth).catch(() => {});
+        // Loaded on click: this button is in the header of every page, the Firebase client is large.
+        await Promise.all([import("firebase/auth"), import("@/lib/firebase/client")])
+          .then(([auth, { clientAuth }]) => auth.signOut(clientAuth))
+          .catch(() => {});
         await signOut();
       }}
     >

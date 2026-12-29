@@ -27,7 +27,7 @@ const shareImage = (post: Post) =>
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPost(params.postId);
-  if (!post || !post.published) notFound(); // here too, so the answer is a real 404 and not a streamed page
+  if (!post || !post.published) notFound();
   const description = firstParagraph(post.content).slice(0, 160);
   const image = shareImage(post);
   return {

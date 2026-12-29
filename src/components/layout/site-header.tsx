@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { SessionUser } from "@/lib/auth/session";
 import { buttonVariants } from "@/components/ui/button";
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { NotificationsBell } from "@/components/notifications/notifications-bell";
+import { LazyBell } from "@/components/notifications/lazy-bell";
 import { TopicBar } from "@/components/layout/topic-bar";
 import { TopicsMenu } from "@/components/layout/topics-menu";
 import { SITE_NAME } from "@/lib/site";
@@ -28,7 +28,7 @@ export function SiteHeader({ user, topic }: { user: SessionUser | null | undefin
             <>
               <Link href="/write" className={cn(textLink, "hidden md:inline-flex")}>Write</Link>
               {admin && <Link href="/admin" className={cn(textLink, "hidden md:inline-flex")}>Admin</Link>}
-              <NotificationsBell uid={user.uid} />
+              <LazyBell uid={user.uid} />
               <span className="hidden md:inline-flex">
                 <SignOutButton />
               </span>
