@@ -13,11 +13,13 @@ export function FitTile({
   post,
   lead,
   low,
+  priority,
   className,
 }: {
   post: PostSummary;
   lead?: boolean;
   low?: boolean;
+  priority?: boolean;
   className?: string;
 }) {
   const topic = topicOf(post);
@@ -25,7 +27,7 @@ export function FitTile({
     <Link
       href={`/post/${post.id}`}
       style={topicStyle(topic)}
-      className={cn("tile tile-fit group flex min-w-0 flex-col bg-topic", low && "lg:flex-row", className)}
+      className={cn("tile tile-fit group flex min-w-0 flex-col bg-topic", low && "tile-low lg:flex-row", className)}
     >
       <div
         className={cn(
@@ -53,7 +55,7 @@ export function FitTile({
         <Cover
           src={post.coverImageUrl}
           sizes={lead ? "(min-width: 1024px) 75vw, 100vw" : "(min-width: 1024px) 28vw, 50vw"}
-          priority={lead}
+          priority={priority}
           className="min-h-0 min-w-0 flex-1"
         />
       )}

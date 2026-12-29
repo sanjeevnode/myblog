@@ -43,10 +43,10 @@ export default async function HomePage({ searchParams }: Props) {
           )}
           {opening && (
             <div className="mb-3 lg:hidden">
-              <PostRows posts={items.slice(STAGE_SIZE_PHONE, STAGE_SIZE)} />
+              <PostRows posts={items.slice(STAGE_SIZE_PHONE, STAGE_SIZE)} below />
             </div>
           )}
-          <PostRows posts={opening ? items.slice(STAGE_SIZE) : items} withLead={page === 1 && !opening} />
+          <PostRows posts={opening ? items.slice(STAGE_SIZE) : items} withLead={page === 1 && !opening} below={opening} />
           {items.length > 0 && <Pager page={page} hasOlder={hasOlder} href={href} />}
         </div>
       </main>

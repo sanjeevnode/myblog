@@ -12,7 +12,8 @@ function inThrees(posts: PostSummary[]) {
   return Array.from({ length: Math.ceil(posts.length / 3) }, (_, i) => posts.slice(i * 3, i * 3 + 3));
 }
 
-export function PostRows({ posts, withLead }: { posts: PostSummary[]; withLead?: boolean }) {
+/** `below` is for rows that start under something else, so their covers can load late. */
+export function PostRows({ posts, withLead, below }: { posts: PostSummary[]; withLead?: boolean; below?: boolean }) {
   const [lead, ...beside] = withLead ? posts.slice(0, 3) : [];
   return (
     <div className="flex flex-col gap-3">
@@ -31,7 +32,7 @@ export function PostRows({ posts, withLead }: { posts: PostSummary[]; withLead?:
       {inThrees(withLead ? posts.slice(3) : posts).map((row, r) => (
         <div key={row[0].id} className="flex flex-wrap gap-3">
           {row.map((p, i) => (
-            <PostTile key={p.id} post={p} flex={ROWS[r % ROWS.length][i]} priority={!withLead && r === 0} />
+            <PostTile key={p.id} post={p} flex={ROWS[r % ROWS.length][i]} priority={!withLead && !below && r === 0} />
           ))}
         </div>
       ))}

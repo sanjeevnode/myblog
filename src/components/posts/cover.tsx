@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/** A cover printed in the colour of the topic it sits in. */
+/** A cover printed in the colour of the topic it sits in, with its own colours below the print. */
 export function Cover({
   src,
   sizes,
@@ -13,11 +13,12 @@ export function Cover({
   priority?: boolean;
   className?: string;
 }) {
+  // The same address twice, so the browser loads it once.
+  const picture = <Image src={src} alt="" fill sizes={sizes} priority={priority} className="object-cover" />;
   return (
     <div className={cn("relative isolate overflow-hidden bg-topic", className)}>
-      {/* bg-white: white under the ink is exactly the topic colour while the picture loads. */}
-      <Image src={src} alt="" fill sizes={sizes} priority={priority} className="cover-image bg-white object-cover" />
-      <div className="cover-ink absolute inset-0" />
+      {picture}
+      <div className="cover-print absolute inset-0 isolate">{picture}</div>
     </div>
   );
 }
