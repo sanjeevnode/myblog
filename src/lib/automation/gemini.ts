@@ -163,7 +163,8 @@ Output rules:
 - Do not fabricate specific claims: no invented statistics, dates, product
   launches, paper titles, or names. Stick to well-established facts; when
   uncertain, explain concepts rather than cite specifics.
-- Do not use first-person "I" — write in a neutral third-person editorial voice.
+- Talk to the reader as "you", like a helpful friend would: warm, conversational,
+  with contractions. Do not use first-person "I".
 - Do not editorialize with strong opinions; explain significance factually.
 - Titles must sound natural and human, like a headline a friend would click.
   NEVER start a title with "The Mechanics of", "Understanding", "Mastering",
@@ -279,7 +280,7 @@ function validate(data: Record<string, unknown>): asserts data is GeneratedPost 
 async function callGemini(userMessage: string): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY not configured");
-  const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -292,6 +293,8 @@ async function callGemini(userMessage: string): Promise<string> {
         generationConfig: {
           responseMimeType: "application/json",
           temperature: 0.9,
+          // Without this the lite models stop well short of the 600-900 words asked for.
+          thinkingConfig: { thinkingLevel: "high" },
         },
       }),
     }
@@ -328,7 +331,7 @@ export async function generatePost(avoidTitles: string[] = []): Promise<Generate
     } catch (err) {
       lastError = err;
       console.warn(`[automation] generation attempt ${attempt} failed:`, err);
-      if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 10_000));
+      if (attempt < 3) await new Promise((r) => setTimeout(r, attempt === 1 ? 2_000 : 20_000));
     }
   }
   throw new Error(`Gemini failed after 3 attempts: ${lastError}`);

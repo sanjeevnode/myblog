@@ -94,7 +94,11 @@ export async function runPipeline(
       published: true,
     });
   } catch (err) {
-    await notifyOwner(ownerId, `Automation: blog post creation failed for '${post.title}'.`);
+    const message = err instanceof Error ? err.message : String(err);
+    await notifyOwner(
+      ownerId,
+      `Automation: blog post creation failed for '${post.title}'. ${message.slice(0, 300)}`
+    );
     throw err;
   }
 
