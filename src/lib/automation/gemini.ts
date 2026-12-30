@@ -1,4 +1,5 @@
 import "server-only";
+import { firstSuccess, planTries } from "@/lib/automation/tries";
 
 /**
  * Gemini blog generation, ported from myblog-automation. Direct generation
@@ -277,10 +278,12 @@ function validate(data: Record<string, unknown>): asserts data is GeneratedPost 
   for (const node of nodes) check(node as { type?: string });
 }
 
-async function callGemini(userMessage: string): Promise<string> {
+/** Writes the post only when the main model stays busy through all its tries. */
+const BACKUP_MODEL = "gemini-3.5-flash-lite";
+
+async function callGemini(model: string, userMessage: string): Promise<string> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY not configured");
-  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -297,6 +300,7 @@ async function callGemini(userMessage: string): Promise<string> {
           thinkingConfig: { thinkingLevel: "high" },
         },
       }),
+      signal: AbortSignal.timeout(60_000),
     }
   );
   if (!res.ok) {
@@ -309,7 +313,7 @@ async function callGemini(userMessage: string): Promise<string> {
   return text;
 }
 
-/** Generate a validated post payload. Retries on API errors and invalid output. */
+/** Generate a validated post payload. Tries again on API errors and invalid output. */
 export async function generatePost(avoidTitles: string[] = []): Promise<GeneratedPost> {
   const topicArea = TECH_TOPIC_AREAS[Math.floor(Math.random() * TECH_TOPIC_AREAS.length)];
   const angle = POST_ANGLES[Math.floor(Math.random() * POST_ANGLES.length)];
@@ -320,19 +324,10 @@ export async function generatePost(avoidTitles: string[] = []): Promise<Generate
     .replace("{avoid_titles}", titlesBlock);
   console.log(`[automation] topic area: ${topicArea} | angle: ${angle}`);
 
-  // API errors (503 overloaded, 429) and malformed JSON both happen
-  // intermittently, so both are retried with a short backoff.
-  let lastError: unknown;
-  for (const attempt of [1, 2, 3]) {
-    try {
-      const data = JSON.parse(stripFences(await callGemini(userMessage)));
-      validate(data);
-      return data;
-    } catch (err) {
-      lastError = err;
-      console.warn(`[automation] generation attempt ${attempt} failed:`, err);
-      if (attempt < 3) await new Promise((r) => setTimeout(r, attempt === 1 ? 2_000 : 20_000));
-    }
-  }
-  throw new Error(`Gemini failed after 3 attempts: ${lastError}`);
+  const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  return firstSuccess(planTries(model, BACKUP_MODEL), async (m) => {
+    const data = JSON.parse(stripFences(await callGemini(m, userMessage)));
+    validate(data);
+    return data;
+  });
 }
